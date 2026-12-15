@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MoonPay Mission Control (Retro Arcade Edition)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Space+Grotesk:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ===== FULL RETRO ARCADE + PURPLE MOONPAY THEME ===== */
+:root{--p:#7D00FF;--m:#A78BFA;--g:#FFD76A;--pk:#ff9ee7;--bg:#060212;--cyan:#38BDF8;--pink:#F47BB3}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:#fff;font-family:'VT323',monospace;font-size:21px;overflow:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#app{position:relative;z-index:1;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+
+/* Strict Retro Arcade Typography across Titles, Home, Buttons & HUD */
+h1,h2,.px,.big,.btn,#tabs button,#top,.hc,.ttl,.ttl2,.retro-title,.retro-sub,.eyebrow{font-family:'Press Start 2P',monospace;line-height:1.45}
+h2{font-size:12px;color:var(--g);text-shadow:2px 2px #1b0050}
+.px{letter-spacing:.06em;text-transform:uppercase}
+
+#top{display:none;align-items:center;gap:8px;background:rgba(12,4,34,.92);border-bottom:3px solid var(--pk);padding:8px 10px;font-size:9px;letter-spacing:.04em}
+#xpw{flex:1;height:12px;border:2px solid var(--pk);background:#1a0a38;overflow:hidden}
+#xpb{height:100%;width:0;background:linear-gradient(90deg,var(--p),var(--g));transition:width .5s;box-shadow:0 0 10px var(--m)}
+#main{flex:1;overflow-y:auto;padding:8px 12px 14px;position:relative}
+.scr{display:none;animation:in .3s}.scr.on{display:block}
+@keyframes in{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+
+/* ===== RETRO FRAMED LANDING PAGE ===== */
+#splash{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:space-between;text-align:center;background:radial-gradient(circle at 50% 45%,rgba(125,0,255,.32),rgba(5,2,15,.92) 74%);overflow-y:auto;overflow-x:hidden;padding-bottom:18px}
+.lp-ticker{width:100%;background:#140636;border-bottom:3px solid var(--pk);padding:7px 0;overflow:hidden;white-space:nowrap;font-family:'Press Start 2P',monospace;font-size:8px;color:#FFD76A;letter-spacing:.08em}
+.lp-track{display:inline-block;animation:marquee 20s linear infinite}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.lp-nav{display:flex;justify-content:center;gap:10px;padding:8px 10px;border-bottom:2px solid rgba(167,139,250,.28);font-family:'Press Start 2P',monospace;font-size:7.5px;color:#e9d5ff;flex-wrap:wrap}
+.lp-nav span{padding:5px 8px;border:2px solid #111;border-radius:6px;background:#281060;box-shadow:2px 2px 0 #111}
+.lp-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 8px 4px;max-width:680px;margin:0 auto;width:100%}
+.eyebrow{font-size:8.5px;letter-spacing:.14em;color:#FFD76A;margin-bottom:8px;text-shadow:2px 2px #111}
+.retro-title{font-size:clamp(18px,5.8vw,30px);line-height:1.38;color:#fff;text-shadow:3px 3px 0 #7D00FF,6px 6px 0 #111,0 0 24px rgba(167,139,250,.95);margin:2px 0 12px}
+
+/* 5-Frame Character Showcase (Center Villain Rex: Astro, Prof. Fizz, Rex, Dash, Link) */
+.lp-strip{display:flex;align-items:center;justify-content:center;width:100%;margin:4px 0 12px;perspective:1000px;padding:0 4px}
+.lp-frames-5{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;max-width:650px}
+.lp-card{position:relative;flex:1;min-width:0;height:172px;border-radius:12px;border:3px solid #111;box-shadow:0 5px 0 #111,0 0 0 2px #A78BFA,0 8px 20px rgba(125,0,255,.55);background:linear-gradient(180deg,#3b158a 0%,#140633 100%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7px 2px 6px;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.lp-card:hover{transform:translateY(-6px) scale(1.04)!important;z-index:4;box-shadow:0 8px 0 #111,0 0 0 2px #FFD76A,0 14px 28px rgba(125,0,255,.8)}
+.lp-card.f1{transform:rotateY(14deg) translateY(5px);background:linear-gradient(180deg,#1d3b8b 0%,#0d1033 100%)}
+.lp-card.f2{transform:rotateY(7deg) translateY(2px);background:linear-gradient(180deg,#134e4a 0%,#0b192c 100%)}
+.lp-card.f3.boss-frame{height:188px;flex:1.15;border-color:#111;box-shadow:0 6px 0 #111,0 0 0 2px #F47BB3,0 0 28px rgba(244,123,179,.6);background:radial-gradient(circle at 50% 45%,#7D00FF,#160638 80%);z-index:2}
+.lp-card.f4{transform:rotateY(-7deg) translateY(2px);background:linear-gradient(180deg,#7c2d12 0%,#1c0a2e 100%)}
+.lp-card.f5{transform:rotateY(-14deg) translateY(5px);background:linear-gradient(180deg,#581c87 0%,#190736 100%)}
+.lp-tag{font-family:'Press Start 2P',monospace;font-size:5.5px;padding:3.5px 4px;border-radius:4px;border:1.5px solid #111;letter-spacing:.02em;z-index:3;white-space:nowrap;max-width:95%;overflow:hidden;text-overflow:ellipsis}
+.lp-tag.astronaut{background:#38BDF8;color:#05020f;box-shadow:0 2px 0 #111}
+.lp-tag.scientist{background:#3dd6c8;color:#05020f;box-shadow:0 2px 0 #111}
+.lp-tag.courier{background:#ff8a3d;color:#05020f;box-shadow:0 2px 0 #111}
+.lp-tag.boss{background:#F47BB3;color:#05020f;box-shadow:0 2px 0 #111}
+.lp-tag.trader{background:#FFD76A;color:#05020f;box-shadow:0 2px 0 #111}
+.lp-art{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;flex:1;width:100%}
+.lp-art img{max-width:94%;max-height:112px;object-fit:contain;image-rendering:pixelated}
+.lp-rex-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-top:10px}
+.lp-name{font-family:'Press Start 2P',monospace;font-size:6px;color:#fff;text-shadow:1.5px 1.5px #000;z-index:3;letter-spacing:.02em;white-space:nowrap}
+.mini-planet{position:absolute;width:88px;height:88px;top:44px;opacity:.85;animation:fl 3s ease-in-out infinite}
+@media(max-width:460px){
+  .lp-frames-5{gap:4px}
+  .lp-card{height:148px;border-radius:10px;padding:5px 1px 5px}
+  .lp-card.f3.boss-frame{height:162px}
+  .lp-tag{font-size:4.5px;padding:2.5px 3px}
+  .lp-name{font-size:5px}
+  .lp-art img{max-height:92px}
+}
+
+.retro-sub{max-width:420px;margin:0 auto 12px;color:#e9d5ff;font-size:8.5px;line-height:1.65;text-shadow:2px 2px #111}
+.lp-cta{width:100%;max-width:300px}
+#start{width:100%;min-height:58px;font-size:13px;letter-spacing:.06em}
+
+/* ===== WINDOWS, BUTTONS, PLANET & RETRO HOME ===== */
+.win{border:3px solid #111;border-radius:14px;background:rgba(20,6,48,.88);box-shadow:0 5px 0 #111,0 0 0 2px var(--pk),0 0 22px rgba(125,0,255,.45);margin-bottom:12px;overflow:hidden}
+.win>.tb{background:linear-gradient(90deg,#8B5CFF,#5B21F2);border-bottom:3px solid #111;font:700 9px 'Press Start 2P',monospace;letter-spacing:.06em;color:#fff;text-shadow:1.5px 1.5px #111;padding:8px 12px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.win>.bd{padding:12px;font-family:'VT323',monospace;font-size:21px;line-height:1.35}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 14px;margin:3px;font-size:10px;letter-spacing:.04em;color:#fff;text-shadow:1.5px 1.5px #111;border:3px solid #111;border-radius:12px;background:linear-gradient(180deg,#9b6bff,#6D28FF);box-shadow:0 5px 0 #111,0 0 16px rgba(167,139,250,.55);cursor:pointer;position:relative;overflow:hidden}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #111}
+.btn::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:rgba(255,255,255,.25);transform:skewX(-20deg);animation:sh 2.6s infinite}
+@keyframes sh{to{left:140%}}
+.btn.alt{background:#1e0b44;box-shadow:0 4px 0 #111;border-color:#111;outline:1.5px solid rgba(167,139,250,.45);outline-offset:-3px}.btn.sel{outline:2px solid var(--g)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#tabs{display:none;background:#160738;border-top:3px solid var(--pk)}
+#tabs button{flex:1;min-height:54px;background:none;border:0;color:#b9a6dd;font-size:8px;letter-spacing:.04em;cursor:pointer;padding:4px 0}
+#tabs button.on{background:#3b158a;color:#FFD76A;text-shadow:1.5px 1.5px #111;box-shadow:inset 0 3px 0 #FFD76A}
+#tabs span{display:block;font-size:16px;margin-bottom:3px;font-family:sans-serif}
+#foot{font-family:'Press Start 2P',monospace;font-size:6.5px;line-height:1.4;text-align:center;color:#a89ad6;padding:5px 8px 6px;background:#09031a;border-top:1px solid rgba(167,139,250,.2)}
+.planet{width:140px;height:140px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#d79bff,#7D00FF 45%,#1b0050);box-shadow:0 0 44px 8px rgba(125,0,255,.7);animation:fl 3s ease-in-out infinite;position:relative}
+@keyframes fl{50%{transform:translateY(-8px) scale(1.03)}}
+#toast{position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:60;font-family:'Press Start 2P',monospace;font-size:10px;color:var(--g);text-shadow:2px 2px #000;pointer-events:none;opacity:0}
+#toast.go{animation:tt 1.2s}@keyframes tt{0%{opacity:0;top:70px}20%{opacity:1}100%{opacity:0;top:30px}}
+.cf{position:fixed;z-index:55;pointer-events:none;font-size:20px;animation:cf 1.4s forwards}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+#mute{position:fixed;right:8px;bottom:96px;z-index:15;width:44px;height:44px;border-radius:50%;border:2px solid var(--pk);background:#1a0a38;display:none;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+#mute i{width:4px;background:#FFD76A;height:8px;animation:eq .6s infinite alternate}
+#mute i:nth-child(2){animation-delay:.2s}#mute i:nth-child(3){animation-delay:.4s}
+#mute.off i{animation:none;height:4px;background:#666}
+@keyframes eq{to{height:22px}}
+#np{position:fixed;left:8px;bottom:100px;z-index:15;font-family:'Press Start 2P',monospace;font-size:7px;color:#FFD76A;text-shadow:1px 1px #000;opacity:0;transition:opacity 1s}
+#modal{position:fixed;inset:0;z-index:45;background:rgba(5,2,15,.88);display:none;align-items:center;justify-content:center;padding:14px}
+#modal>div{max-width:420px;width:100%;max-height:92%;overflow:auto}
+.bar{display:flex;height:14px;border:2px solid #111;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.bar div{transition:width .5s}
+.big{font-size:16px;color:#FFD76A;text-shadow:2px 2px #111,0 0 14px rgba(139,92,255,.9)}
+.bob{animation:bob 1.6s ease-in-out infinite;display:block;overflow:visible}@keyframes bob{50%{transform:translateY(-4px) scale(1.03,.97)}}
+@keyframes hop{50%{transform:translateY(-24px) rotate(-8deg)}}
+
+/* Retro Home Hub Typography & Hero */
+.hero{text-align:center;padding-top:4px}
+.ttl{font-size:clamp(16px,5.2vw,22px);line-height:1.4;color:#fff;text-shadow:3px 3px 0 #7D00FF,5px 5px 0 #111,0 0 22px rgba(167,139,250,.9);margin:8px 0}
+.home-sub{font-family:'Press Start 2P',monospace;font-size:8px;line-height:1.6;color:#FFD76A;text-shadow:1.5px 1.5px #111;margin-bottom:4px}
+
+/* Polished Translucent Glowing Purple MOONPAY Console Stage */
+.gb-stage{position:relative;margin:10px auto 12px;padding:6px 6px 14px;--mx:0;perspective:900px;display:flex;flex-direction:column;align-items:center}
+.gb-bolt-l,.gb-bolt-r{position:absolute;top:2px;font-size:15px;color:#d8b4fe;text-shadow:0 0 12px #7D00FF,0 0 22px #ff9ee7;opacity:.85;pointer-events:none;animation:fl 2.4s ease-in-out infinite}
+.gb-bolt-l{left:14%;transform:rotate(-16deg)}.gb-bolt-r{right:14%;transform:rotate(16deg);animation-delay:.8s}
+.gb-shell{position:relative;z-index:2;width:100%;max-width:390px;padding:12px 12px 14px;border-radius:18px 18px 42px 18px;border:2.5px solid #d8b4fe;background:linear-gradient(155deg,rgba(139,92,255,.32) 0%,rgba(67,20,145,.52) 55%,rgba(22,7,56,.78) 100%);backdrop-filter:blur(10px);box-shadow:0 8px 0 #111,0 0 0 2px #7D00FF,0 0 32px rgba(125,0,255,.65),inset 0 2px 14px rgba(255,158,231,.35);transform:rotateX(4deg) rotateY(calc(var(--mx)*-4deg));transition:transform .15s ease-out}
+.gb-bezel{border-radius:12px 12px 28px 12px;border:2px solid rgba(255,158,231,.65);background:linear-gradient(180deg,rgba(28,10,66,.88),rgba(12,4,32,.94));padding:7px 8px 8px;box-shadow:inset 0 0 18px rgba(125,0,255,.55)}
+.gb-scr-top{display:flex;justify-content:space-between;font-family:'Press Start 2P',monospace;font-size:5.5px;color:#ff9ee7;letter-spacing:.06em;margin-bottom:5px;opacity:.9}
+.gb-screen{position:relative;border-radius:8px;border:2px solid #8B6CFF;background:radial-gradient(circle at 50% 35%,rgba(125,0,255,.42),rgba(9,3,26,.95) 85%),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 4px);padding:8px 4px 6px;box-shadow:inset 0 0 20px rgba(167,139,250,.45);overflow:hidden}
+.gb-crew{display:flex;align-items:flex-end;justify-content:space-between;gap:2px;padding:2px 2px 4px}
+.pe{position:relative;flex:1;min-width:0;transform:translateX(calc(var(--mx)*4px));cursor:pointer;display:flex;flex-direction:column;align-items:center}.pe.hop{animation:hop .45s}
+.role-pill{font-family:'Press Start 2P',monospace;font-size:4.8px;padding:2.5px 3.5px;border-radius:4px;border:1.5px solid #111;margin-bottom:3px;white-space:nowrap;box-shadow:0 2px 0 #111;max-width:96%;overflow:hidden;text-overflow:ellipsis}
+.role-pill.astronaut{background:#38BDF8;color:#05020f}
+.role-pill.trader{background:#FFD76A;color:#05020f}
+.role-pill.courier{background:#ff8a3d;color:#05020f}
+.role-pill.scientist{background:#3dd6c8;color:#05020f}
+.role-pill.villain{background:#F47BB3;color:#05020f}
+.gb-scr-bar{margin-top:4px;padding-top:4px;border-top:1px dashed rgba(167,139,250,.35);font-family:'Press Start 2P',monospace;font-size:5.5px;color:#FFD76A;letter-spacing:.05em}
+.gb-logo{font-family:'Press Start 2P',monospace;font-size:7px;color:#e9d5ff;letter-spacing:.12em;margin:8px 0 6px;text-shadow:0 0 8px #A78BFA}
+.gb-controls{display:flex;align-items:center;justify-content:space-between;padding:2px 14px 0}
+.gb-dpad{position:relative;width:38px;height:38px}
+.gb-dpad::before,.gb-dpad::after{content:'';position:absolute;background:rgba(167,139,250,.32);border:1.5px solid #d8b4fe;border-radius:3px;box-shadow:0 0 8px rgba(125,0,255,.5)}
+.gb-dpad::before{left:13px;top:0;width:12px;height:38px}
+.gb-dpad::after{left:0;top:13px;width:38px;height:12px}
+.gb-startsel{display:flex;gap:8px;transform:rotate(-22deg)}
+.gb-startsel i{display:block;width:18px;height:6px;border-radius:99px;border:1.5px solid #d8b4fe;background:rgba(125,0,255,.35)}
+.gb-ab{display:flex;gap:8px;align-items:center;transform:rotate(-18deg)}
+.gb-btn-b,.gb-btn-a{width:22px;height:22px;border-radius:50%;border:1.5px solid #ff9ee7;background:radial-gradient(circle at 35% 35%,rgba(244,123,179,.55),rgba(109,40,255,.65));box-shadow:0 2px 0 #111,0 0 10px rgba(244,123,179,.55);font-family:'Press Start 2P',monospace;font-size:6px;color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.gb-btn-a{transform:translateY(-4px);border-color:#FFD76A;box-shadow:0 2px 0 #111,0 0 10px rgba(255,215,106,.55)}
+.gb-floor{width:88%;max-width:340px;height:14px;margin-top:-4px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(125,0,255,.65) 0%,rgba(167,139,250,.22) 55%,transparent 78%);filter:blur(3px);pointer-events:none}
+.big2{width:100%;font-size:12px;min-height:56px;margin:8px 0;animation:pu 1.4s infinite}@keyframes pu{50%{transform:scale(1.03)}}
+.hc{flex:1;min-height:112px;border:2.5px solid #111;border-radius:12px;background:#1b0942;color:#fff;font-size:7.5px;cursor:pointer;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 3px 0 #111}
+.hc.on{border:2.5px solid #FFD76A;background:#3e168c;box-shadow:0 4px 0 #111,0 0 16px rgba(255,215,106,.55)}.hc img{margin:0 auto}
+.hc-role{font-family:'Press Start 2P',monospace;font-size:5px;color:#FFD76A;letter-spacing:.02em}
+.ab{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;width:70px}#rx{width:100px}#pp.sh img{filter:drop-shadow(0 0 12px #8ff)}
+#hud{position:absolute;top:6px;left:8px;right:8px;font:9px 'Press Start 2P',monospace;line-height:1.5;text-shadow:2px 2px #000;pointer-events:none}
+.sp{object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 5px 10px rgba(0,0,0,.65))}
+.hurt{animation:hurt .5s,bob 1.6s .5s infinite!important}@keyframes hurt{30%{filter:brightness(3) sepia(1) hue-rotate(-50deg) saturate(6)}}
+.win-anim{animation:wj .6s,bob 1.6s .6s infinite!important}@keyframes wj{40%{transform:translateY(-20px) rotate(-6deg)}}
+#aerr{display:none;position:fixed;left:8px;right:8px;bottom:150px;z-index:25;background:rgba(120,20,60,.94);color:#fff;font:13px Inter,sans-serif;padding:8px;border-radius:14px;border:1px solid rgba(255,255,255,.2);text-align:center}
+#snd{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:100px;z-index:25}
+.ov{position:absolute;inset:0;background:rgba(6,2,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;z-index:5}
+
+/* ===== BILLBOARD QUIZ & AD OVERLAY ===== */
+#ad,#dyk{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;background:radial-gradient(circle at 50% 25%,#4c1d95 0%,#1e0944 52%,#070314 100%);overflow-y:auto;animation:in .3s}
+#ad video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;z-index:1}
+.bb-bg-tiles{position:absolute;inset:0;background-image:radial-gradient(rgba(167,139,250,.14) 2px,transparent 2px);background-size:26px 26px;pointer-events:none}
+.bb-streak-l,.bb-streak-r{position:absolute;width:110px;height:14px;background:linear-gradient(90deg,transparent,rgba(255,215,106,.75),#fff);border-radius:99px;filter:blur(1px);pointer-events:none;opacity:.75}
+.bb-streak-l{top:11%;left:-18px;transform:rotate(22deg)}
+.bb-streak-r{bottom:16%;right:-18px;transform:rotate(22deg)}
+.bb-wrap{position:relative;z-index:2;width:100%;max-width:390px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.bb-top-badge{align-self:flex-end;background:#FFD76A;color:#0b0420;font-family:'Press Start 2P',monospace;font-size:7px;padding:5px 8px;border-radius:6px;border:2px solid #111;box-shadow:3px 3px 0 #111;margin-bottom:4px}
+.bb-kicker{font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:.26em;color:#FFD76A;text-transform:uppercase;margin-bottom:4px}
+.bb-headline{font-family:'Press Start 2P',monospace;font-size:clamp(20px,6.4vw,28px);line-height:1.15;color:#fff;text-shadow:3px 3px 0 #111,0 0 22px rgba(167,139,250,.85);margin-bottom:10px}
+
+/* 3D Angled Purple Billboard Structure */
+.bb-rig{position:relative;width:100%;display:flex;flex-direction:column;align-items:center}
+.bb-board{position:relative;width:96%;background:linear-gradient(145deg,#3b127a 0%,#23094d 55%,#14042e 100%);border:3px solid #d8b4fe;border-radius:10px;box-shadow:-8px 8px 0 #090218,-11px 11px 0 #7D00FF,0 18px 40px rgba(0,0,0,.75);padding:14px 14px 12px;transform:perspective(800px) rotateY(-4deg) rotateX(2deg);overflow:hidden}
+.bb-board::before{content:'';position:absolute;inset:6px;border:1px solid rgba(196,168,255,.28);pointer-events:none;border-radius:6px}
+.bb-truss{position:absolute;left:-10px;top:6px;bottom:6px;width:10px;background:repeating-linear-gradient(45deg,#cbd5e1 0 3px,#1e1b4b 3px 7px);border:1.5px solid #111;border-radius:3px 0 0 3px}
+.bb-catwalk{width:100%;height:10px;background:repeating-linear-gradient(90deg,#1e1b4b 0 6px,#94a3b8 6px 8px);border:2px solid #111;border-radius:3px;box-shadow:0 4px 10px rgba(0,0,0,.6);margin-top:-1px}
+.bb-pole{width:22px;height:34px;background:linear-gradient(90deg,#0f0722,#3b2d63,#0f0722);border-left:2px solid #111;border-right:2px solid #111}
+.bb-brand{font-family:'Press Start 2P',monospace;font-size:7px;letter-spacing:.1em;color:#c4b5fd;text-transform:uppercase;margin-bottom:6px}
+.bb-char-row{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 6px}
+.bb-q-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;line-height:1.35;color:#fff;margin:4px 0 10px}
+.bb-ops{display:flex;flex-direction:column;gap:6px;position:relative;z-index:2}
+.bb-op{width:100%;min-height:42px;padding:8px 10px;border-radius:10px;border:1.5px solid rgba(196,168,255,.45);background:rgba(12,4,32,.78);color:#fff;font:600 13px/1.3 Inter,sans-serif;cursor:pointer;text-align:center;transition:transform .12s,background .15s}
+.bb-op:hover:not(:disabled){background:rgba(109,40,255,.55);border-color:#FFD76A}
+.bb-op.ok{background:rgba(22,163,74,.45);border-color:#4ade80}
+.bb-op.no{background:rgba(225,29,72,.45);border-color:#fb7185}
+.bb-ex{min-height:18px;font-size:12.5px;line-height:1.35;color:#fde68a;margin-top:8px;font-family:Inter,sans-serif}
+.bb-foot{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font-size:11px;color:#c4b5fd;font-family:Inter,sans-serif}
+.bb-sk{background:rgba(255,255,255,.1);border:1px solid rgba(196,168,255,.35);border-radius:8px;color:#fff;font:700 8px 'Press Start 2P',monospace;padding:8px 12px;cursor:pointer}
+
+/* ===== TEST TAB: TIER 1 (1-10) & TIER 2 (11-30) ===== */
+.dk{width:100%;max-width:400px;text-align:center;border:3px solid #111;border-radius:20px;background:linear-gradient(180deg,rgba(40,16,96,.95),rgba(12,5,32,.98));box-shadow:0 6px 0 #111,0 0 0 2px #8B6CFF,0 0 36px rgba(109,40,255,.45);padding:18px 16px;font-family:Inter,sans-serif}
+.dk .plate{display:inline-block;padding:8px 14px;border:2px solid #111;border-radius:10px;background:#6D28FF;font:700 8.5px 'Press Start 2P',monospace;letter-spacing:.08em;color:#fff;box-shadow:2px 2px 0 #111}
+.dk .frame{width:124px;height:124px;margin:12px auto 8px;border-radius:18px;border:2px solid rgba(167,139,250,.55);background:radial-gradient(circle,rgba(139,92,255,.35),rgba(10,4,28,.9));display:flex;align-items:center;justify-content:center;position:relative}
+.dk .bub{position:absolute;right:-6px;top:-10px;font-size:22px}
+.dk h3{font:700 16px/1.4 'Space Grotesk',sans-serif;margin:10px 0 12px;color:#fff}
+.dk .op{display:flex;width:100%;min-height:46px;margin:7px 0;padding:10px 12px;align-items:center;justify-content:center;text-align:center;border-radius:12px;border:1.5px solid rgba(167,139,250,.4);background:rgba(255,255,255,.06);color:#fff;font:600 13.5px Inter,sans-serif;cursor:pointer}
+.dk .op.ok{background:rgba(40,180,100,.35);border-color:#4ade80}.dk .op.no{background:rgba(220,40,80,.35);border-color:#ff5c7a}
+.dk .ex{min-height:20px;font-size:13.5px;color:#d9ccff;margin:8px 0}
+
+/* Tier 2 (Questions 11-30) Unique Neon-Cyber & Gold Masterclass Design */
+.dk.t2{border:3px solid #111;background:linear-gradient(165deg,rgba(26,9,66,.97) 0%,rgba(59,18,122,.94) 50%,rgba(10,4,28,.99) 100%);box-shadow:0 6px 0 #111,0 0 0 2px #FFD76A,0 0 42px rgba(255,215,106,.35);position:relative;overflow:hidden}
+.dk.t2::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,215,106,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,215,106,.05) 1px,transparent 1px);background-size:20px 20px;pointer-events:none}
+.dk.t2 .plate{background:linear-gradient(90deg,#FFD76A,#f59e0b);color:#090218;border:2px solid #111;font-family:'Press Start 2P',monospace;font-size:7.5px;letter-spacing:.06em;box-shadow:3px 3px 0 #111}
+.dk.t2 .t2-sub{font-family:'Press Start 2P',monospace;font-size:7px;color:#38BDF8;margin-top:8px;letter-spacing:.06em}
+.dk.t2 .frame{border:2px solid #FFD76A;background:radial-gradient(circle,rgba(255,215,106,.24),rgba(16,6,42,.95));box-shadow:0 0 24px rgba(255,215,106,.3)}
+.dk.t2 .op{border:1.5px solid rgba(255,215,106,.45);background:rgba(15,6,38,.85);box-shadow:0 3px 0 rgba(0,0,0,.45)}
+.dk.t2 .op:hover:not(:disabled){border-color:#38BDF8;background:rgba(56,189,248,.16)}
+.dk.t2 .op.ok{background:rgba(16,185,129,.36);border-color:#34d399}
+.dk.t2 .op.no{background:rgba(244,63,94,.36);border-color:#fb7185}
+.tier-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;text-align:left}
+.t-card{padding:10px;border-radius:12px;border:1.5px solid rgba(167,139,250,.4);background:rgba(255,255,255,.06)}
+.t-card.pro{border-color:rgba(255,215,106,.6);background:rgba(255,215,106,.09)}
+.t-card b{display:block;font-family:'Press Start 2P',monospace;font-size:7.5px;color:#fff;margin-bottom:5px;line-height:1.4}
+.t-card.pro b{color:#FFD76A}
+.t-card span{font-size:12px;color:#cfc3f0;line-height:1.35;display:block}
+.think{animation:tk 2.4s ease-in-out infinite}@keyframes tk{50%{transform:rotate(-6deg) translateY(-3px)}}
+.sad2{filter:grayscale(.8) brightness(.8)}
+
+/* ===== GAME OVER, DETECTIVE & CABINET STYLES ===== */
+.flash{animation:flash .5s}@keyframes flash{30%{filter:brightness(3) sepia(1) hue-rotate(-50deg) saturate(6)}}
+.fall{animation:fall 1s forwards!important}@keyframes fall{to{transform:translateY(34px) rotate(88deg);filter:grayscale(1) brightness(.6)}}
+.lunge{animation:lunge 1.1s forwards!important}@keyframes lunge{60%{transform:scale(1.5) translateY(-30px)}100%{transform:scale(1.35)}}
+.cheer{animation:wj .6s infinite!important}.sulk{filter:grayscale(.6)}
+.caught{position:absolute;left:0;right:0;top:34%;text-align:center;font:700 28px 'Press Start 2P',monospace;color:#fff;text-shadow:3px 3px #111,0 0 24px #ff3355;animation:pu .5s infinite;pointer-events:none;z-index:4}
+#dw.hf::after{content:'';position:absolute;inset:0;background:rgba(255,40,80,.38);animation:hf .35s forwards;pointer-events:none;z-index:3}@keyframes hf{to{opacity:0}}
+#dw.over canvas{filter:saturate(.4) brightness(.6);transition:filter .5s}
+.shake{animation:sk .25s}@keyframes sk{25%{transform:translate(-5px,3px)}75%{transform:translate(5px,-3px)}}
+@keyframes wj{40%{transform:translateY(-20px) rotate(-6deg)}}
+@keyframes bl{94%,98%{transform:scaleY(.1)}}
+
+.rwin{width:100%;max-width:340px;margin:0 auto;border:3px solid #111;border-radius:10px;background:#2a1466;box-shadow:0 5px 0 #111,0 0 0 2px #fff,0 0 40px rgba(109,40,255,.65);overflow:hidden;text-align:left;animation:in .3s}
+.rwin .bar2{position:relative;background:#f4efff;color:#2a1466;text-align:center;font:700 9px 'Press Start 2P',monospace;padding:8px;border-bottom:3px solid #111}
+.rwin .bar2::before{content:'';position:absolute;left:8px;top:8px;width:10px;height:10px;border:2px solid #2a1466;background:#fff}
+.rwin .body{padding:14px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 6px),#3a1d86}
+.rwin .panel{background:#f4efff;color:#24104f;border:2px solid #111;border-radius:10px;padding:12px;text-align:center}
+.rwin .ttl2{font:400 16px/1.35 'Press Start 2P',monospace;color:#6D28FF;text-shadow:2px 2px 0 #24104f;margin:4px 0 8px}
+.rwin .st{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 13px Inter,sans-serif;padding:6px 2px;border-bottom:1px dotted rgba(36,16,79,.4);text-align:left}
+.rwin .st b{font:700 13px 'Space Grotesk',sans-serif;text-align:right}
+.rwin .chips{margin-top:8px;text-align:center}.rwin .chips span{display:inline-block;margin:3px;padding:3px 9px;border:1px solid #24104f;border-radius:99px;background:#e4d9ff;font:600 11px Inter,sans-serif}.rwin .chips em{font:12px Inter,sans-serif}
+.rwin .big3{display:block;width:100%;margin:12px 0 8px;min-height:50px;border:2.5px solid #111;border-radius:8px;background:#6D28FF;color:#fff;font:700 10px 'Press Start 2P',monospace;letter-spacing:.04em;box-shadow:0 4px 0 #111;cursor:pointer}
+.rwin .big3:active{transform:translateY(3px);box-shadow:0 1px 0 #111}
+.rwin .row2{display:flex;gap:8px}.rwin .sm{flex:1;min-height:44px;border:2px solid #111;border-radius:8px;background:#d9ccff;color:#24104f;font:700 8.5px 'Press Start 2P',monospace;box-shadow:0 3px 0 #111;cursor:pointer}
+
+.cab{position:relative;width:100%;max-width:330px;margin:4px auto;aspect-ratio:360/640;container-type:inline-size;filter:drop-shadow(0 0 28px rgba(244,123,179,.38));animation:in .4s}
+.cab svg{position:absolute;inset:0;width:100%;height:100%}
+.cab .scr{position:absolute;left:16%;right:16%;top:28.5%;height:39%;display:flex;flex-direction:column;justify-content:space-between;color:#f1e9df;font-family:'Press Start 2P',monospace;padding:2cqw 1cqw}
+.cab .top{display:flex;justify-content:space-between;align-items:flex-start;font-size:2.6cqw;letter-spacing:.04em}
+.cab .top b{display:block;color:#F47BB3;font-size:3.2cqw;margin-top:2px}
+.cab .stars{color:#F47BB3;font-size:4.2cqw;animation:pu 1.6s infinite}
+.cab .mid{text-align:center}.cab .mid small{display:block;font-size:2.6cqw;letter-spacing:.08em}
+.cab .mid h2{font:400 7cqw/1.2 'Press Start 2P',monospace;color:#f1e9df;text-shadow:.8cqw .8cqw 0 #F47BB3;margin:2cqw 0 0}
+.cab .ask{text-align:center;font-size:2.8cqw;letter-spacing:.08em}
+.cab .yn{display:flex;justify-content:space-around}
+.cab .yn button{background:none;border:0;color:#f1e9df;font:700 3.6cqw 'Press Start 2P',monospace;min-height:44px;padding:0 4cqw;cursor:pointer}
+.cab .yn button.y::after{content:' ▸';color:#F47BB3;animation:bl 1s steps(2) infinite}
+
+.rwin .msg{margin:6px 0 8px;padding:12px;min-height:96px;display:flex;align-items:center;justify-content:center;text-align:center;background:#fff;border:2px solid #111;border-radius:12px;box-shadow:3px 3px 0 #24104f;font:600 15px/1.4 Inter,sans-serif;color:#24104f;touch-action:pan-y}
+.rwin .msg.ok{border-color:#1aa05a;background:#e9fbf0}.rwin .msg.no{border-color:#e8456b;background:#fff0f3;animation:sk .3s}
+.rwin .exp{min-height:44px;font:600 13px/1.35 Inter,sans-serif;margin:8px 0 0;text-align:left}
+.rwin .big4{flex:1;min-height:52px;margin-top:12px;border:2.5px solid #111;border-radius:8px;color:#fff;font:700 10px 'Press Start 2P',monospace;box-shadow:0 4px 0 #111;cursor:pointer}
+.rwin .big4.y{background:#6D28FF}.rwin .big4.n{background:#E8456B}.rwin .big4:disabled{opacity:.55}
+.rwin .big4:active{transform:translateY(3px);box-shadow:0 1px 0 #111}
+.rwin .pbar{height:10px;border:2px solid #111;border-radius:99px;background:#e4d9ff;overflow:hidden;margin-bottom:8px}
+.rwin .pbar div{height:100%;background:linear-gradient(90deg,#6D28FF,#F47BB3);transition:width .4s}
+.rwin .lnk{display:block;text-align:center;margin-top:10px;color:#d9ccff;font:12px Inter,sans-serif}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<!-- RETRO FRAMED LANDING PAGE (VILLAIN REX DEAD-CENTER, 2 HEROES LEFT, 2 HEROES RIGHT) -->
+<div id="splash">
+  <div class="lp-ticker"><div class="lp-track">★ MOONPAY MISSION CONTROL ★ EPISODE 1: REX STOLE THE MOON COINS ★ 01 ASTRONAUT · 02 SCIENTIST · 03 VILLAIN REX · 04 COURIER · 05 TRADER ★ INSERT COIN TO START ★</div></div>
+  <div class="lp-nav">
+    <span>STAGE 01</span>
+    <span>CREW [5]</span>
+    <span>QUIZ 1-30</span>
+    <span>ARCADE</span>
+  </div>
+  <div class="lp-center">
+    <div class="eyebrow">★ RETRO ARCADE FAN PROJECT ★</div>
+    <h1 class="retro-title">MOONPAY<br>MISSION CONTROL</h1>
+
+    <!-- 5-FRAME CHARACTER SHOWCASE -->
+    <div class="lp-strip" id="lp-strip">
+      <div class="lp-frames-5">
+        <!-- Frame 1 (Left 1): Astro Girl (Astronaut) -->
+        <div class="lp-card f1" data-k="bit">
+          <div class="lp-tag astronaut">ASTRONAUT</div>
+          <div class="lp-art" id="lp-bit"></div>
+          <div class="lp-name">ASTRO</div>
+        </div>
+        <!-- Frame 2 (Left 2): Scientist -->
+        <div class="lp-card f2" data-k="stan">
+          <div class="lp-tag scientist">SCIENTIST</div>
+          <div class="lp-art" id="lp-stan"></div>
+          <div class="lp-name">PROF. FIZZ</div>
+        </div>
+        <!-- Frame 3 (Center): Rex the Villain -->
+        <div class="lp-card f3 boss-frame" data-k="rex">
+          <div class="lp-tag boss">VILLAIN</div>
+          <div class="planet mini-planet"></div>
+          <div class="lp-art lp-rex-overlay" id="lp-rex"></div>
+          <div class="lp-name">REX</div>
+        </div>
+        <!-- Frame 4 (Right 1): Courier Guy -->
+        <div class="lp-card f4" data-k="sol">
+          <div class="lp-tag courier">COURIER</div>
+          <div class="lp-art" id="lp-sol"></div>
+          <div class="lp-name">DASH</div>
+        </div>
+        <!-- Frame 5 (Right 2): Trader Guy -->
+        <div class="lp-card f5" data-k="eth">
+          <div class="lp-tag trader">TRADER</div>
+          <div class="lp-art" id="lp-eth"></div>
+          <div class="lp-name">LINK</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="retro-sub">REX STOLE THE MOON COINS! TEAM UP WITH THE ASTRONAUT, SCIENTIST, COURIER &amp; TRADER TO WIN THEM BACK.</p>
+    <div class="lp-cta">
+      <button class="btn big2" id="start">▶ PRESS START</button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <div id="top">
+    <span id="lv">ROOKIE</span>
+    <div id="xpw"><div id="xpb"></div></div>
+    <span id="xpt">0</span>
+    <span id="st">🔥0</span>
+    <button class="btn alt" id="pf" style="min-height:40px;margin:0;padding:4px 10px">ME</button>
+  </div>
+  <div id="main"></div>
+  <div id="tabs"></div>
+  <div id="foot">FAN PROJECT · NOT FINANCIAL ADVICE · NOT AFFILIATED WITH MOONPAY</div>
+</div>
+
+<div id="toast"></div>
+<div id="aerr"></div>
+<button class="btn" id="snd">🔊 TAP TO ENABLE SOUND</button>
+<div id="mute"><i></i><i></i><i></i></div>
+<div id="np">♪ PLAYING: RETRO MOON SYNTH</div>
+<div id="modal"></div>
+
+<script>
+"use strict";
+
+/* ===== 30 MOONPAY KNOWLEDGE QUESTIONS ===== */
+// Format: [Question, Correct Answer, Wrong 1, Wrong 2, Wrong 3, Explanation]
+const KQ = [
+  // === TIER 1: QUESTIONS 1 - 10 (FUNDAMENTALS) ===
+  ["What is MoonPay's primary core product for everyday users?", "A fiat-to-crypto on-ramp and off-ramp", "A centralized futures leverage exchange", "A hardware cold-storage USB device", "A proof-of-work mining pool", "MoonPay connects traditional payment methods (cards, bank transfers, Apple Pay) to non-custodial crypto wallets."],
+  ["Does MoonPay take custody of your cryptocurrency private keys?", "No, it delivers crypto directly to your own wallet", "Yes, it holds all user keys in a central vault", "Only when you buy Bitcoin or Ethereum", "Yes, for the first 30 days after purchase", "MoonPay is non-custodial infrastructure—purchased assets go straight to the wallet address you control."],
+  ["Which everyday payment methods does MoonPay support for buying crypto?", "Cards, Apple Pay, Google Pay, bank transfers & MoonPay Balance", "Only wire transfers over $10,000", "Physical cash mailed to headquarters", "Only Bitcoin Lightning invoices", "MoonPay supports major cards, mobile wallets, local bank rails (SEPA, ACH, Faster Payments), and MoonPay Balance."],
+  ["What is an 'off-ramp' in MoonPay?", "Converting cryptocurrency back into fiat currency", "Sending crypto to a hardware wallet", "Minting a brand-new NFT collection", "Bridging tokens between two Layer-2 chains", "Off-ramping lets users sell crypto and cash out fiat to their bank card, account, or MoonPay Balance."],
+  ["Where was MoonPay founded and headquartered?", "Founded in 2019, headquartered in Miami, Florida", "Founded in 2014 in Tokyo, Japan", "Founded in 2022 in Zurich, Switzerland", "Founded in 2017 in Austin, Texas", "MoonPay was founded in 2019 and is headquartered in Miami, FL."],
+  ["What does MoonPay's NFT Checkout allow buyers to do?", "Buy NFTs directly with a credit/debit card without holding ETH for gas first", "Rent NFTs by the hour on Solana", "Convert physical paintings into barcodes", "Avoid creator royalties on all marketplaces", "MoonPay NFT Checkout handles crypto conversion and gas behind the scenes so buyers can pay by card."],
+  ["Why does MoonPay require KYC (Know Your Customer) identity verification?", "To comply with global anti-money laundering and financial regulations", "To sell user personal data to advertisers", "To mine crypto using your phone's camera", "Because blockchains cannot process unverified wallets", "As a regulated payments infrastructure provider, MoonPay verifies identity to prevent fraud and meet compliance rules."],
+  ["What is 'MoonPay Balance'?", "A fiat balance inside MoonPay for 0% MoonPay-fee buys and sells", "A governance token traded on Uniswap", "A hardware wallet Bluetooth accessory", "A crypto staking pool paying 25% APY", "Topping up MoonPay Balance lets eligible users buy and sell crypto with zero MoonPay processing fees."],
+  ["Roughly how many countries and users does MoonPay serve globally?", "180+ countries and over 30 million users", "Only 12 European countries and 500k users", "Strictly the United States and Canada", "50 countries and 2 million users", "MoonPay operates across 180+ countries with a global customer base exceeding 30 million users."],
+  ["What is a 'network fee' (gas fee) shown during a MoonPay checkout?", "The fee paid to blockchain validators/miners to process the transaction", "A monthly subscription charged by MoonPay", "A penalty for cancelling a cart", "A tax paid to your web browser", "Network fees go directly to the underlying blockchain network (like Ethereum or Solana) to confirm your transaction."],
+
+  // === TIER 2: QUESTIONS 11 - 30 (ADVANCED / DEEP-DIVE MOONPAY) ===
+  ["What is the difference between MoonPay's 'Hosted Widget' and 'Headless Ramps'?", "Hosted is an embeddable checkout; Headless lets partners build custom UI via API", "Hosted is for NFTs only; Headless is for Bitcoin only", "Hosted works offline; Headless requires a physical terminal", "There is no difference; both use identical fixed UI", "Headless Ramps expose quotes, payment methods, and limits via API so wallets can design native checkouts."],
+  ["Which Solana-based crypto payment processor did MoonPay acquire in January 2025?", "Helio", "Phantom", "Jupiter", "Magic Eden", "MoonPay acquired Helio (now powering MoonPay Commerce) to expand merchant crypto and stablecoin checkouts."],
+  ["Which API-first stablecoin infrastructure platform did MoonPay acquire in March 2025?", "Iron", "Circle", "Tether", "Paxos", "MoonPay acquired Iron to power multi-currency stablecoin treasuries, cross-border payouts, and MoonPay Enterprise."],
+  ["Which fiat-to-crypto connectivity startup founded by former Braintree leaders did MoonPay acquire in September 2025?", "Meso", "Plaid", "Stripe", "Adyen", "MoonPay acquired Meso in September 2025, bringing co-founders Ali Aghareza and Ben Mills into MoonPay leadership."],
+  ["What are the four core modules of MoonPay Enterprise (built on Iron's stack)?", "Pay In, Convert, Pay Out, and Issue", "Stake, Lend, Borrow, and Farm", "Mine, Mint, Burn, and Bridge", "Scan, Sign, Broadcast, and Prune", "MoonPay Enterprise provides Pay In (fiat-to-stablecoin), Convert (OTC/treasury liquidity), Pay Out, and Issue (branded stablecoins)."],
+  ["How did MoonPay partner with Mastercard in May 2025?", "Enabling enterprises & fintechs to issue Mastercard cards funded by stablecoin balances", "Launching a physical Bitcoin ATM inside Mastercard offices", "Replacing Visa on all MoonPay debit card purchases", "Creating a private blockchain exclusive to Mastercard banks", "The MoonPay + Mastercard partnership lets cardholders spend stablecoins at 150M+ merchant locations with instant fiat conversion."],
+  ["What is 'MoonPay Pots' designed to help users do?", "Automate Dollar-Cost Averaging (DCA) purchases while earning RWA yield on waiting fiat", "Pool funds with strangers to buy high-risk memecoins", "Lock tokens for 10 years without withdrawal access", "Store 24-word seed phrases on cloud servers", "MoonPay Pots automates recurring buys (DCA) and allows idle fiat in a Pot to earn yield via low-risk Real World Asset protocols."],
+  ["In an off-ramp sale via a partner app, how long does the user/app have to deposit the crypto before the order expires?", "48 hours", "30 seconds", "14 business days", "7 minutes", "Once an off-ramp order is confirmed, the crypto deposit must reach MoonPay within 48 hours or the transaction fails."],
+  ["What security architecture does MoonPay use to protect cryptographic signing without a single point of failure?", "Multi-Party Computation (MPC) across distributed servers", "Writing keys on paper inside a Miami safe", "Storing unencrypted keys in browser cookies", "Single-server password hashing", "MPC splits key shares across distributed servers so no single party ever holds full access to sensitive signing credentials."],
+  ["Which European Union regulatory framework governs MoonPay's Crypto-Asset Service Provider (CASP) operations?", "MiCA (Markets in Crypto-Assets)", "GDPR-Crypto Annex 9", "Basel IV Token Accord", "SEPA Directive 2001", "MiCA establishes harmonized EU licensing and consumer protection rules for crypto-asset service providers."],
+  ["What is 'HyperMint' (MoonPay Mint) built for?", "Helping brands and creators launch compliant, large-scale NFT drops with built-in payment rails", "Overclocking GPU rigs for Ethereum Classic mining", "Tracking whale wallets on Telegram", "Compressing PNG files into SVGs", "HyperMint provides enterprise-grade smart contract minting and card checkout infrastructure without heavy backend setup."],
+  ["How does MoonPay reduce failed off-ramp bank payouts?", "By blocking payouts to banks known to reject crypto-related transfers", "By converting payouts into gift cards automatically", "By sending paper checks via postal mail", "By routing all payouts through offshore shell accounts", "MoonPay proactively flags and blocks sell payouts to crypto-unfriendly banks to prevent bounce-backs and delays."],
+  ["Which Ripple-issued USD stablecoin did MoonPay add on-ramp support for?", "RLUSD (Ripple USD)", "XRPUSD", "RPL-EUR", "RIPPLE-GOLD", "MoonPay integrated RLUSD so users can purchase Ripple's USD-backed stablecoin using standard payment methods."],
+  ["What happens when a user completes MoonPay's Tier 2 KYC (Photo ID + 3D liveness selfie)?", "Transaction limits unlock significantly higher tiers (e.g., $2,000–$50,000)", "Their wallet receives 1 free Ethereum", "They become an official MoonPay shareholder", "All blockchain gas fees are permanently waived", "Tier 1 allows small starter buys, whereas Tier 2 ID + 3D liveness verification unlocks high transaction limits in minutes."],
+  ["How do MoonPay's cross-chain swaps (700+ token pairs) execute trades?", "Through decentralized exchange (DEX) aggregators in a non-custodial flow", "By matching orders on a centralized order book held by MoonPay", "By manually emailing a broker to transfer tokens", "By minting wrapped IOUs on a private database", "MoonPay routes swaps via DEX aggregators so users trade across 700+ pairs while keeping self-custody."],
+  ["Which security certifications does MoonPay maintain for enterprise and payment data protection?", "SOC 2 Type 2, ISO 27001/27018, and PCI-DSS Level 1", "Only basic SSL certificates", "HIPAA Level 4 and FDA Class II", "FAA Part 107 and OSHA 30", "MoonPay holds SOC 2 Type 2, ISO 27001/27018, and PCI-DSS Level 1 compliance certifications."],
+  ["What is an 'Ecosystem Fee' that may appear when using MoonPay inside a third-party wallet?", "An optional fee set by the integrating partner platform", "A carbon-offset donation mandatory on every swap", "A fee charged by Apple for using Safari", "An interest charge on debit card purchases", "Partner wallets or dApps integrating MoonPay may configure an Ecosystem Fee on top of standard processing and network fees."],
+  ["Which MoonPay acquisition in 2026 powers institutional MPC custody and enterprise key management?", "Sodot", "OpenSea", "MetaMask", "Chainalysis", "MoonPay's acquisition of Sodot strengthened its institutional-grade MPC infrastructure for MoonPay Institutional."],
+  ["Which instant card payout rails help MoonPay deliver near-instant off-ramp withdrawals in supported regions?", "Visa Direct and Mastercard Send", "SWIFT MT103 paper telex", "Western Union cash pickup", "ACH batch clearing (5-day hold)", "Visa Direct and Mastercard Send allow MoonPay to push off-ramp fiat proceeds directly to eligible debit cards in near real time."],
+  ["Why is there a 'spread' built into crypto quotes on on-ramps like MoonPay?", "To account for real-time crypto market price volatility between quote and execution", "To pay for users' internet data plans", "It is a government luxury tax on digital art", "It represents the user's staking reward", "Because crypto prices move every second, a small spread protects the quoted exchange rate while payment settles."]
+];
+
+/* ===== STATE ===== */
+const $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.random()*(b-a),today=()=>new Date().toDateString();
+let S={kb:{s:0,r:'',g:0,w:0},coins:0,own:['bit'],pick:'bit',lb:[],dm:{d:'',n:0,ok:0},xp:0,streak:0,last:'',best:0,badges:[],daily:{d:'',n:0},muted:false,quiz:null,det:0,test1:0,test2:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem('moonpayState')||'{}'))}catch(e){}
+if(S.test && !S.test1) S.test1 = S.test;
+function save(){try{localStorage.setItem('moonpayState',JSON.stringify(S))}catch(e){}}
+if(S.last!==today()){const y=new Date(Date.now()-864e5).toDateString();S.streak=S.last===y?S.streak+1:1;S.last=today();save()}
+const lvl=x=>x>=300?'MOON LEGEND':x>=100?'ASTRONAUT':'ROOKIE';
+function updHud(){$('#lv').textContent=lvl(S.xp);const n=S.xp>=300?300:S.xp>=100?300:100,b=S.xp>=300?300:S.xp>=100?100:0;$('#xpb').style.width=Math.min(100,(S.xp-b)/(n-b)*100)+'%';$('#xpt').textContent=S.xp;$('#st').textContent='🔥'+S.streak+' 🪙'+S.coins}
+function badge(b){if(!S.badges.includes(b)){S.badges.push(b);toast('BADGE: '+b);save()}}
+function addXP(n){const o=lvl(S.xp);S.xp+=n;toast('+'+n+' XP');if(lvl(S.xp)!==o){conf();toast('LEVEL UP: '+lvl(S.xp))}save();updHud()}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
+function conf(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<24;i++){const c=document.createElement('div');c.className='cf';c.textContent=['⭐','🪙','💜','✨'][i%4];c.style.left='50%';c.style.top='40%';c.style.setProperty('--x',rnd(-160,160)+'px');c.style.setProperty('--y',rnd(-200,260)+'px');document.body.appendChild(c);setTimeout(()=>c.remove(),1400)}}
+
+/* ===== BACKGROUND (lightweight 2D canvas) ===== */
+const bg=$('#bg'),bx=bg.getContext('2d');let BW,BH,mx=0,my=0,stars=[],coinsBg=[];
+function rs(){const d=Math.min(devicePixelRatio||1,2);BW=bg.width=innerWidth*d;BH=bg.height=innerHeight*d;stars=[];for(let i=0;i<1000;i++)stars.push([Math.random()*BW,Math.random()*BH,Math.random()*1.6+.4,Math.random()*6.28]);coinsBg=[];for(let i=0;i<7;i++)coinsBg.push([Math.random()*BW,Math.random()*BH,rnd(.2,.6),rnd(6,12)*d])}
+addEventListener('resize',rs);rs();
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+addEventListener('deviceorientation',e=>{if(e.gamma!=null){mx=e.gamma/90;my=(e.beta-45)/90}});
+let T=0,pulse=0,RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function bgLoop(){requestAnimationFrame(bgLoop);if(document.hidden)return;T+=RM?.002:.01;const d=Math.min(devicePixelRatio||1,2);
+bx.fillStyle='#05020f';bx.fillRect(0,0,BW,BH);
+let g=bx.createRadialGradient(BW*.3,BH*.2,0,BW*.3,BH*.2,BW*.8);g.addColorStop(0,'rgba(125,0,255,.22)');g.addColorStop(1,'transparent');bx.fillStyle=g;bx.fillRect(0,0,BW,BH);
+g=bx.createRadialGradient(BW*.8,BH*.7,0,BW*.8,BH*.7,BW*.6);g.addColorStop(0,'rgba(167,139,250,.14)');g.addColorStop(1,'transparent');bx.fillStyle=g;bx.fillRect(0,0,BW,BH);
+for(const s of stars){bx.globalAlpha=.4+.6*Math.abs(Math.sin(T*2+s[3]));bx.fillStyle='#fff';bx.fillRect(s[0]+mx*s[2]*10*d,s[1]+my*s[2]*10*d,s[2]*d,s[2]*d)}bx.globalAlpha=1;
+const px=BW*.72+mx*30*d,py=BH*.2+my*30*d,r=BW*.2*(1+pulse*.04);pulse*=.9;
+g=bx.createRadialGradient(px,py,r*.8,px,py,r*1.5);g.addColorStop(0,'rgba(125,0,255,.6)');g.addColorStop(1,'transparent');bx.fillStyle=g;bx.beginPath();bx.arc(px,py,r*1.5,0,6.3);bx.fill();
+g=bx.createRadialGradient(px-r*.3,py-r*.3,r*.1,px,py,r);g.addColorStop(0,'#d79bff');g.addColorStop(.5,'#7D00FF');g.addColorStop(1,'#1b0050');bx.fillStyle=g;bx.beginPath();bx.arc(px,py,r,0,6.3);bx.fill();
+for(const c of coinsBg){c[1]-=c[2]*d*.3;if(c[1]<-20)c[1]=BH+20;bx.fillStyle='#FFC83D';bx.globalAlpha=.6;bx.beginPath();bx.arc(c[0]+mx*20*d,c[1],c[3],0,6.3);bx.fill()}bx.globalAlpha=1}
+bgLoop();
+
+/* ===== RETRO SYNTH + OPTIONAL MP3 AUDIO ===== */
+let synthTimer=null,actx=null;
+function startRetroSynth(){
+  if(synthTimer)return;
+  try{
+    actx=new(window.AudioContext||window.webkitAudioContext)();
+    const notes=[261.63,329.63,392.00,523.25,392.00,329.63,293.66,392.00,493.88,587.33,493.88,392.00];
+    let step=0;
+    synthTimer=setInterval(()=>{
+      if(S.muted||document.hidden||!actx)return;
+      if(actx.state==='suspended')actx.resume().catch(()=>{});
+      const o=actx.createOscillator(),g=actx.createGain();
+      o.type='triangle';
+      o.frequency.value=notes[step%notes.length];
+      g.gain.setValueAtTime(0.035,actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0008,actx.currentTime+0.22);
+      o.connect(g);g.connect(actx.destination);
+      o.start();o.stop(actx.currentTime+0.23);
+      if(step%4===0)pulse=0.8;
+      step++;
+    },260);
+  }catch(e){}
+}
+const au=new Audio('moonsong.mp3');au.loop=true;au.preload='none';au.volume=.5;
+au.addEventListener('error',()=>{startRetroSynth();});
+$('#snd').onclick=()=>{au.play().then(()=>{$('#snd').style.display='none'}).catch(()=>{startRetroSynth();$('#snd').style.display='none';})};
+function muteUI(){$('#mute').classList.toggle('off',S.muted);au.muted=S.muted}
+$('#mute').onclick=()=>{S.muted=!S.muted;muteUI();save()};
+let ac,an,data;function beat(){requestAnimationFrame(beat);if(an&&!document.hidden){an.getByteFrequencyData(data);if(data[2]>200)pulse=1}}
+$('#start').onclick=()=>{$('#splash').style.display='none';$('#top').style.display='flex';$('#tabs').style.display='flex';$('#mute').style.display='flex';muteUI();
+au.play().then(()=>{$('#np').style.opacity=1;setTimeout(()=>$('#np').style.opacity=0,4000);try{if(!/^https?:/.test(location.protocol))throw 0;ac=new AudioContext();const s=ac.createMediaElementSource(au);an=ac.createAnalyser();an.fftSize=64;data=new Uint8Array(32);s.connect(an);an.connect(ac.destination);beat()}catch(e){}}).catch(()=>{startRetroSynth();$('#np').style.opacity=1;setTimeout(()=>$('#np').style.opacity=0,3500);});go('home');updHud()};
+
+/* ===== NAV ===== */
+const TABS=[['home','⌂','HOME'],['test','✦','TEST'],['det','◎','SLEUTH'],['dash','▶','DASH']];
+$('#tabs').innerHTML=TABS.map(t=>`<button data-t="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('');
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+const V={};let cur='',stopFn=null;
+function go(n){if(stopFn){stopFn();stopFn=null}au.volume=n==='dash'?.3:.5;cur=n;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===n));const m=$('#main');m.innerHTML='<div class="scr on"></div>';m.scrollTop=0;V[n](m.firstChild)}
+function win(t,b){return `<div class="win"><div class="tb"><span>${t}</span><span>▫ ▫ ✕</span></div><div class="bd">${b}</div></div>`}
+
+/* ===== CHARACTERS (CENTERED VILLAIN: ASTRO, PROF. FIZZ, REX, DASH, LINK) ===== */
+const CH={
+  bit:['Astro','#38BDF8','ASTRONAUT · Magnet pulls in nearby coins',0,'ASTRONAUT'],
+  eth:['Link','#FFD76A','TRADER · Double jump agility',150,'TRADER'],
+  sol:['Dash','#ff8a3d','COURIER · Auto speed boost every 20s',300,'COURIER'],
+  stan:['Prof. Fizz','#3dd6c8','SCIENTIST · Starts every run with a shield',450,'SCIENTIST'],
+  rex:['Rug Pull Rex','#F47BB3','VILLAIN',0,'VILLAIN']
+};
+const FILE={bit:'astro.png',eth:'trader.png',sol:'courier.png',stan:'scientist.png',rex:'rex.png',b_bit:'astro_back.png',b_eth:'trader_back.png',b_sol:'courier_back.png',b_stan:'scientist_back.png'};
+
+/* Stylized Pixel-Art SVG Fallbacks for each character so they look crisp even before local PNGs load */
+const AVA={
+  bit:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="24" r="16" fill="#38BDF8" opacity=".35" stroke="#38BDF8" stroke-width="2"/><circle cx="32" cy="24" r="11" fill="#ffd8be"/><path d="M22 20q10-8 20 0v-4q-10-8-20 0z" fill="#0ea5e9"/><circle cx="28" cy="24" r="2" fill="#111"/><circle cx="36" cy="24" r="2" fill="#111"/><rect x="20" y="38" width="24" height="20" rx="5" fill="#f8fafc" stroke="#111" stroke-width="2"/><rect x="26" y="42" width="12" height="7" rx="2" fill="#38BDF8"/></svg>'),
+  stan:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M16 22l4-10 6 5 6-7 6 7 6-5 4 10z" fill="#e2e8f0" stroke="#111" stroke-width="2"/><circle cx="32" cy="26" r="11" fill="#ffd8be"/><circle cx="27" cy="25" r="4.5" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="37" cy="25" r="4.5" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="27" cy="25" r="1.5" fill="#111"/><circle cx="37" cy="25" r="1.5" fill="#111"/><path d="M20 38h24l3 20H17z" fill="#fff" stroke="#111" stroke-width="2"/><path d="M49 26h6l3 10h-12z" fill="#3dd6c8" stroke="#111" stroke-width="1.5"/></svg>'),
+  rex:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M14 36L32 24l18 12 4 22H10z" fill="#4c1d95" stroke="#111" stroke-width="2"/><circle cx="32" cy="22" r="11" fill="#f3c6a5" stroke="#111" stroke-width="2"/><path d="M21 17q11-9 22 0v-4q-11-8-22 0z" fill="#1e1b4b"/><circle cx="36" cy="21" r="4" fill="#F47BB3" stroke="#111" stroke-width="1.5"/><circle cx="27" cy="21" r="2" fill="#111"/><path d="M26 28q6-3 12 0" stroke="#111" stroke-width="2" fill="none"/><rect x="14" y="38" width="4" height="20" fill="#FFD76A" stroke="#111" stroke-width="1.5"/></svg>'),
+  sol:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="25" r="11" fill="#ffd8be"/><path d="M21 19h22l4 4H21z" fill="#ef4444" stroke="#111" stroke-width="2"/><circle cx="28" cy="25" r="2" fill="#111"/><circle cx="36" cy="25" r="2" fill="#111"/><rect x="20" y="37" width="24" height="21" rx="4" fill="#ff8a3d" stroke="#111" stroke-width="2"/><rect x="14" y="40" width="12" height="10" rx="2" fill="#d97706" stroke="#111" stroke-width="1.5"/></svg>'),
+  eth:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M18 26q0-16 14-16t14 16v12H18z" fill="#1e1b4b" stroke="#111" stroke-width="2"/><circle cx="32" cy="25" r="10" fill="#ffd8be"/><rect x="24" y="22" width="6" height="5" rx="1" fill="#38BDF8" stroke="#111" stroke-width="1.5"/><rect x="34" y="22" width="6" height="5" rx="1" fill="#38BDF8" stroke="#111" stroke-width="1.5"/><rect x="19" y="38" width="26" height="20" rx="5" fill="#1e1b4b" stroke="#111" stroke-width="2"/><circle cx="14" cy="42" r="6" fill="#FFD76A" stroke="#111" stroke-width="2"/></svg>')
+};
+
+const SPR={},SC={};
+function prep(k,im){const w=900,h=Math.round(im.naturalHeight*w/im.naturalWidth),c=document.createElement('canvas');c.width=w;c.height=h;const t=c.getContext('2d',{willReadFrequently:true});t.drawImage(im,0,0,w,h);
+let d;try{d=t.getImageData(0,0,w,h)}catch(e){SPR[k]=FILE[k];document.querySelectorAll('img[data-s="'+k+'"]').forEach(i=>i.src=FILE[k]);return}
+const a=d.data,nw=i=>a[i+3]<20||(a[i]>236&&a[i+1]>236&&a[i+2]>236);
+if(nw(0)){const seen=new Uint8Array(w*h),st=[0,w-1,w*(h-1),w*h-1];while(st.length){const p=st.pop();if(p<0||p>=w*h||seen[p])continue;seen[p]=1;if(!nw(p*4))continue;a[p*4+3]=0;const x=p%w;if(x>0)st.push(p-1);if(x<w-1)st.push(p+1);st.push(p-w,p+w)}}
+let x0=w,y0=h,x1=0,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+if(x1<=x0)return;t.putImageData(d,0,0);const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);
+SC[k]=o;SPR[k]=o.toDataURL('image/png');document.querySelectorAll('img[data-s="'+k+'"]').forEach(i=>i.src=SPR[k])}
+for(const k in FILE){const im=new Image();im.onload=()=>{try{prep(k,im)}catch(e){console.warn('Sprite processing failed:',FILE[k],e)}};im.onerror=()=>{if(k.slice(0,2)!=='b_')console.warn('Sprite failed to load:',FILE[k])};im.src=FILE[k]}
+function ch(k,s,m){s=s||80;const base=k.replace(/^b_/,'');return `<img class="bob sp ${m==='sad'?'hurt':m==='o'?'win-anim':''}" data-s="${k}" alt="${CH[base]?CH[base][0]:''}" src="${SPR[k]||AVA[base]||AVA.bit}" style="width:${s}px;height:${s}px">`}
+const RUN={ok:0,n:7,bw:60,url:'astro_run.png'};
+{const im=new Image();im.onload=()=>{RUN.ok=1};im.onerror=()=>console.warn('Run sheet failed to load:',RUN.url);im.src=RUN.url}
+
+/* Populate 5-Frame Retro Landing Page Characters (Villain Rex dead-center) */
+if($('#lp-bit')) $('#lp-bit').innerHTML = ch('bit', 94);
+if($('#lp-stan')) $('#lp-stan').innerHTML = ch('stan', 94);
+if($('#lp-rex')) $('#lp-rex').innerHTML = ch('rex', 100, 'o');
+if($('#lp-sol')) $('#lp-sol').innerHTML = ch('sol', 94);
+if($('#lp-eth')) $('#lp-eth').innerHTML = ch('eth', 94);
+document.querySelectorAll('.lp-card[data-k]').forEach(cardEl=>{
+  cardEl.onclick=()=>{
+    const k=cardEl.dataset.k;
+    if(k && CH[k] && k!=='rex' && S.own.includes(k)){S.pick=k;save();}
+    $('#start').click();
+  };
+});
+
+/* ===== BILLBOARD QUIZ & AD OVERLAY ===== */
+function dykDue(){const n=(S.runs||0)-(S.lastDyk||0);return n>=4||(n>=2&&Math.random()<.6)}
+
+function showDyk(won,after){
+  S.lastDyk=S.runs;
+  let u=S.dyk||[],ids=KQ.map((_,i)=>i).filter(i=>!u.includes(i));
+  if(!ids.length){u=[];ids=KQ.map((_,i)=>i)}
+  const id=ids[Math.floor(Math.random()*ids.length)];
+  u.push(id);S.dyk=u;save();
+  const d=KQ[id],o=[[d[1],1],[d[2],0],[d[3],0],[d[4],0]].sort(()=>Math.random()-.5);
+  const el=document.createElement('div');el.id='dyk';document.body.appendChild(el);let ans=0;
+  const close=()=>{el.remove();after&&after()};
+
+  el.innerHTML=`
+    <div class="bb-bg-tiles"></div>
+    <div class="bb-streak-l"></div>
+    <div class="bb-streak-r"></div>
+    <div class="bb-wrap">
+      <div class="bb-top-badge">MOONPAY QUIZ</div>
+      <div class="bb-kicker">CHALLENGE</div>
+      <div class="bb-headline">LIVE NOW!</div>
+      <div class="bb-rig">
+        <div class="bb-board">
+          <div class="bb-truss"></div>
+          <div class="bb-brand">MOONPAY PRESENTS · ${id>=10?'PRO TIER':'CORE TIER'}</div>
+          <div class="bb-char-row" id="fr">
+            <div class="think">${ch('stan',72)}</div>
+            <div style="text-align:left">
+              <div style="font-family:'Press Start 2P',monospace;font-size:7px;color:#FFD76A">BONUS REWARD</div>
+              <div style="font-size:12px;color:#e9d5ff;margin-top:3px">${won?'Answer right = +20 XP':'Answer right = Free Shield'}</div>
+            </div>
+          </div>
+          <div class="bb-q-title">${d[0]}</div>
+          <div class="bb-ops">
+            ${o.map((a,k)=>`<button class="bb-op" data-k="${k}">${a[0]}</button>`).join('')}
+          </div>
+          <div class="bb-ex" id="ex"></div>
+        </div>
+        <div class="bb-catwalk"></div>
+        <div class="bb-pole"></div>
+      </div>
+      <div class="bb-foot" id="act">
+        <span>Fan-made · MoonPay Mission Control</span>
+        <button class="bb-sk" id="sk">SKIP ▶</button>
+      </div>
+    </div>`;
+
+  $('#sk').onclick=close;
+  el.querySelectorAll('.bb-op').forEach(b=>b.onclick=()=>{
+    if(ans)return;ans=1;
+    const ok=o[b.dataset.k][1];
+    el.querySelectorAll('.bb-op').forEach(x=>{x.disabled=true;if(o[x.dataset.k][1])x.classList.add('ok')});
+    if(!ok)b.classList.add('no');
+    $('#fr').innerHTML=`<div class="${ok?'':'sad2'}">${ch('stan',72,ok?'o':'sad')}</div><div style="font-family:'Press Start 2P',monospace;font-size:9px;color:${ok?'#4ade80':'#fb7185'}">${ok?'NAILED IT!':'MISSED IT!'}</div>`;
+    let r='';
+    if(ok){if(won){addXP(20);r=' +20 XP.'}else{S.shieldNext=1;save();r=' Shield ready!'}conf()}
+    $('#ex').textContent=(ok?'✔ Correct!'+r:'✘ Not quite.')+' '+d[5];
+    $('#act').innerHTML='<button class="btn" id="ct" style="min-height:42px;padding:6px 20px">CONTINUE ▶</button>';
+    $('#ct').onclick=close;
+  });
+}
+
+function showAd(){
+  const n=(S.adi||0)%5+1;S.adi=n%5;save();
+  const d=document.createElement('div');d.id='ad';
+  d.innerHTML=`
+    <div class="bb-bg-tiles"></div>
+    <div class="bb-streak-l"></div>
+    <div class="bb-streak-r"></div>
+    <div class="bb-wrap">
+      <div class="bb-top-badge">MOON DASH</div>
+      <div class="bb-kicker">ARCADE</div>
+      <div class="bb-headline">LIVE NOW!</div>
+      <div class="bb-rig">
+        <div class="bb-board">
+          <div class="bb-truss"></div>
+          <div class="bb-brand">MOONPAY MISSION CONTROL</div>
+          <div style="margin:6px 0">${ch('rex',108,'o')}</div>
+          <div class="px" style="font-size:11px;color:#fff;margin:6px 0">CATCH RUG PULL REX!</div>
+          <div class="px" style="font-size:7px;color:#FFD76A">ASTRONAUT · SCIENTIST · COURIER · TRADER</div>
+        </div>
+        <div class="bb-catwalk"></div>
+        <div class="bb-pole"></div>
+      </div>
+      <div class="bb-foot">
+        <span>Fan-made · not affiliated with MoonPay</span>
+        <button class="bb-sk" id="sk" style="display:none">SKIP ▶</button>
+      </div>
+    </div>
+    <video muted playsinline autoplay src="ad${n}.mp4"></video>`;
+  document.body.appendChild(d);
+  const v=d.querySelector('video'),sk=d.querySelector('#sk');
+  let t1,t2;const done=()=>{clearTimeout(t1);clearTimeout(t2);d.remove()};
+  v.onplaying=()=>{v.style.opacity=1};v.onerror=()=>{v.style.display='none'};v.play&&v.play().catch(()=>{});
+  t1=setTimeout(()=>{sk.style.display='inline-block'},2000);t2=setTimeout(done,5000);sk.onclick=done;
+}
+if(S.dm.d!==today()){S.dm={d:today(),n:0,ok:0};save()}
+
+/* ===== HOME (RETRO ARCADE STYLING + CENTERED VILLAIN REX) ===== */
+V.home=el=>{const L=[['Luna',900],['Pixel',600],['Nova',300]].concat(S.lb.map(s=>['YOU',s])).sort((a,b)=>b[1]-a[1]).slice(0,5);
+const roles={bit:'astronaut',eth:'trader',sol:'courier',stan:'scientist',rex:'villain'};
+el.innerHTML=`<div class="hero">
+  <div class="px" style="font-size:8.5px;color:var(--g)">★ EPISODE 01 · ARCADE HQ ★</div>
+  <h1 class="ttl">REX STOLE<br>THE MOON COINS!</h1>
+  <div class="home-sub">HELP THE CREW GET THEM BACK</div>
+  <div class="gb-stage" id="pw">
+    <div class="gb-bolt-l">⚡</div>
+    <div class="gb-bolt-r">⚡</div>
+    <div class="gb-shell">
+      <div class="gb-bezel">
+        <div class="gb-scr-top"><span>● BATTERY</span><span>MOONPAY</span></div>
+        <div class="gb-screen">
+          <div class="gb-crew">
+            ${['bit','stan','rex','sol','eth'].map((k,i)=>`<span class="pe q${i}" data-k="${k}"><span class="role-pill ${roles[k]}">${CH[k][4]}</span>${ch(k,k==='rex'?66:56,k==='rex'?'o':'')}</span>`).join('')}
+          </div>
+          <div class="gb-scr-bar">STAGE 01 · TAP CREW TO INSPECT</div>
+        </div>
+      </div>
+      <div class="gb-logo">MOONPAY</div>
+      <div class="gb-controls">
+        <div class="gb-dpad"><span></span></div>
+        <div class="gb-startsel"><i></i><i></i></div>
+        <div class="gb-ab">
+          <span class="gb-btn-b">B</span>
+          <span class="gb-btn-a">A</span>
+        </div>
+      </div>
+    </div>
+    <div class="gb-floor"></div>
+  </div>
+  <button class="btn big2" id="gp">▶ PLAY MOON DASH</button>
+  <button class="btn alt" id="gt" style="width:100%">✦ MOONPAY QUIZ (Q1–30)</button>
+  <button class="btn alt" id="gbb" style="width:100%;color:#FFD76A">📺 LIVE BILLBOARD QUIZ</button>
+</div>
+${win('PICK YOUR HERO · 🪙'+S.coins,'<div class="row" style="flex-wrap:nowrap">'+['bit','stan','sol','eth'].map(k=>`<button class="hc ${S.pick===k?'on':''}" data-h="${k}"><span class="hc-role">${CH[k][4]}</span>${ch(k,46)}<span>${CH[k][0].split(' ').pop().toUpperCase()}</span><span style="color:#FFD76A">${S.own.includes(k)?(S.pick===k?'★ ACTIVE':'OWNED'):'🪙'+CH[k][3]}</span></button>`).join('')+'</div><p style="font-size:20px;margin-top:8px;color:#e9d5ff">'+CH[S.pick][2]+'</p>')}
+${win('DAILY QUEST','Collect 40 coins in Moon Dash'+(S.dm.ok?' ✔':'')+`<div class="bar" style="height:14px;margin-top:6px"><div style="width:${Math.min(100,S.dm.n/40*100)}%;background:var(--g)"></div></div>`)}
+${win('HIGH SCORES',L.map((r,i)=>`${i+1}. ${r[0].toUpperCase()} .......... ${r[1]}`).join('<br>'))}`;
+el.onclick=e=>{if(e.target.closest('#gp'))return go('dash');if(e.target.closest('#gt'))return go('test');if(e.target.closest('#gbb'))return showDyk(true);const h=e.target.closest('[data-h]'),q=e.target.closest('[data-k]');
+if(q){q.classList.remove('hop');void q.offsetWidth;q.classList.add('hop')}
+if(h){const k=h.dataset.h;if(!S.own.includes(k)){if(S.coins<CH[k][3])return toast('NEED '+CH[k][3]+' COINS');S.coins-=CH[k][3];S.own.push(k);badge('Crew: '+CH[k][0]);conf()}S.pick=k;save();updHud();go('home')}};
+const pw=$('#pw');pw.onpointermove=e=>{const r=pw.getBoundingClientRect();pw.style.setProperty('--mx',((e.clientX-r.left)/r.width-.5)*2)}};
+
+/* ===== CARD PNG ===== */
+function card(t1,t2,t3){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');let g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#05020f');g.addColorStop(1,'#3a0a7a');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+for(let i=0;i<150;i++){x.fillStyle='rgba(255,255,255,'+Math.random()+')';x.fillRect(Math.random()*1080,Math.random()*1350,3,3)}
+g=x.createRadialGradient(400,520,20,540,560,330);g.addColorStop(0,'#d79bff');g.addColorStop(.5,'#7D00FF');g.addColorStop(1,'#1b0050');x.fillStyle=g;x.beginPath();x.arc(540,560,300,0,6.3);x.fill();
+x.strokeStyle='#FFC83D';x.lineWidth=14;x.beginPath();x.ellipse(540,560,480,110,-.25,0,6.3);x.stroke();
+const q=SC[S.pick];if(q){const r=Math.min(520/q.width,620/q.height);x.drawImage(q,540-q.width*r/2,880-q.height*r,q.width*r,q.height*r)}
+x.textAlign='center';x.fillStyle='#A78BFA';x.font='60px "Press Start 2P",monospace';x.fillText('MISSION CARD',540,140);x.fillStyle='#fff';x.font='70px "Press Start 2P",monospace';x.fillText(t1,540,1010);x.fillStyle='#FFC83D';x.font='40px "Press Start 2P",monospace';x.fillText(t2,540,1100);x.fillStyle='#ffb3e6';x.font='34px monospace';x.fillText(t3,540,1190);x.fillText('Fan project. Not affiliated with MoonPay.',540,1290);
+const a=document.createElement('a');a.download='mission-card.png';a.href=c.toDataURL('image/png');a.click()}
+const tweet=t=>open('https://twitter.com/intent/tweet?text='+encodeURIComponent(t),'_blank');
+
+/* ===== DETECTIVE ===== */
+const DT=[
+  ['"Your acount is locked! Login at m00npay-secure.com"',1,'Lookalike domain with zeros for letters.'],
+  ['"Send 1 ETH, get 2 back. 10 minutes only!"',1,'Doubling giveaways are always scams.'],
+  ['"Support: please share your 12-word seed phrase."',1,'Nobody legit ever asks for your seed phrase.'],
+  ['"Guaranteed 40% monthly returns!"',1,'No one can guarantee returns.'],
+  ['"Your login came from a new device. Not you? Change your password in the official app."',0,'No link, no urgency, points to the official app.'],
+  ['"Verification code: 482913. Never share this code."',0,'Warning not to share is a green flag, if you requested it.'],
+  ['DM: "I\'m admin, I\'ll fix your wallet. Join this chat."',1,'Real support never DMs you first.'],
+  ['"Turn on two-factor login to protect your account."',0,'Security advice inside the real app is healthy.'],
+  ['"Claim your free airdrop: connect wallet now!"',1,'Connecting to unknown sites can drain wallets.'],
+  ['"Pay a $50 fee to unlock your winnings."',1,'Upfront fee to release money is a classic scam.'],
+  ['"Your weekly statement is ready in the app."',0,'Calm, no link, no pressure.'],
+  ['"URGENT: act in 5 min or lose your funds!"',1,'Fake urgency is a pressure trick.']
+];
+V.det=el=>{let i=0,sc=0,x0=0;
+function show(){if(i>=12){const r=sc>=10?'SCAM SLAYER':sc>=7?'ROOKIE DETECTIVE':'EASY TARGET';addXP(sc*3+10);badge('Detective');if(sc>=10)conf();S.det=sc;save();const bst=Math.max(S.detb||0,sc),stars=sc>=10?4:sc>=7?3:sc>=4?2:1;S.detb=bst;save();
+el.innerHTML=`<div class="cab"><svg viewBox="0 0 360 640" aria-hidden="true"><g stroke="#111" stroke-width="2.5" stroke-linejoin="round"><path d="M26 20L334 20L328 112L32 112Z" fill="#F47BB3"/><path d="M180 40l8.5 17.5 19.3 2.8-14 13.6 3.3 19.2L180 83.5l-17.1 9.6 3.3-19.2-14-13.6 19.3-2.8Z" fill="#1f2327"/><path d="M36 120L324 120L320 152L40 152Z" fill="#B25E8D"/><path d="M30 160L330 160L346 474L14 474Z" fill="#F47BB3"/><path d="M46 176Q180 166 314 176L328 444Q180 456 32 444Z" fill="#0c0f11"/><path d="M54 186Q180 178 306 186L318 434Q180 445 42 434Z" fill="#1f2327" stroke="none"/><path d="M8 474L352 474L346 540L14 540Z" fill="#BC8CF5"/><rect x="8" y="540" width="344" height="52" fill="#F47BB3"/><path d="M22 592L338 592L328 640L32 640Z" fill="#CF6A9C"/><rect x="250" y="558" width="80" height="16" rx="8" fill="#1f2327"/><g fill="#EFE6DD"><rect x="86" y="498" width="6" height="30" fill="#1f2327" stroke="none"/><ellipse cx="89" cy="490" rx="11" ry="17"/><ellipse cx="89" cy="528" rx="16" ry="5"/><rect x="268" y="498" width="6" height="30" fill="#1f2327" stroke="none"/><ellipse cx="271" cy="490" rx="11" ry="17"/><ellipse cx="271" cy="528" rx="16" ry="5"/><ellipse cx="180" cy="520" rx="42" ry="10" fill="#1f2327"/><rect x="156" y="492" width="48" height="26" rx="8"/></g><g fill="#1f2327" stroke="none"><ellipse cx="34" cy="496" rx="9" ry="4.5"/><ellipse cx="56" cy="496" rx="9" ry="4.5"/><ellipse cx="34" cy="514" rx="9" ry="4.5"/><ellipse cx="56" cy="514" rx="9" ry="4.5"/></g></g><g fill="#1f2327"><circle cx="46" cy="38" r="2.8"/><circle cx="62" cy="38" r="2.8"/><circle cx="54" cy="46" r="2.8"/><circle cx="46" cy="54" r="2.8"/><circle cx="62" cy="54" r="2.8"/><circle cx="298" cy="38" r="2.8"/><circle cx="314" cy="38" r="2.8"/><circle cx="306" cy="46" r="2.8"/><circle cx="298" cy="54" r="2.8"/><circle cx="314" cy="54" r="2.8"/><circle cx="34" cy="550" r="2.8"/><circle cx="50" cy="550" r="2.8"/><circle cx="42" cy="558" r="2.8"/><circle cx="34" cy="566" r="2.8"/><circle cx="50" cy="566" r="2.8"/><circle cx="306" cy="556" r="2.8"/><circle cx="322" cy="556" r="2.8"/><circle cx="314" cy="564" r="2.8"/><circle cx="306" cy="572" r="2.8"/><circle cx="322" cy="572" r="2.8"/></g></svg><div class="scr"><div class="top"><div>HI-SCORE<b>${String(bst*100).padStart(7,'0')}</b></div><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(4-stars)}</div></div><div class="mid"><small>CASE CLOSED · ${sc}/12</small><h2>${r.split(' ').join('<br>')}</h2></div><div class="ask">PLAY AGAIN?<div class="yn"><button class="y" id="ag">YES</button><button id="no">NO</button></div></div></div></div>`;
+$('#ag').onclick=()=>go('det');$('#no').onclick=()=>go('home');return}
+el.innerHTML=`<div class="rwin"><div class="bar2">CASE FILE ${i+1} / 12</div><div class="body"><div class="panel"><div class="pbar"><div style="width:${i/12*100}%"></div></div><div class="ttl2" style="font-size:14px">CASE ${String(i+1).padStart(2,'0')}</div><div id="dc" style="margin:2px 0 4px">${ch('stan',70)}</div><div id="cd" class="msg">${DT[i][0]}</div><div class="st"><span>Cases solved</span><b>${i} / 12</b></div><div class="st"><span>Correct so far</span><b>${sc}</b></div><p id="ex" class="exp"></p></div><div class="row2"><button class="big4 y" id="lg">LEGIT</button><button class="big4 n" id="sc">SCAM</button></div><span class="lnk">Swipe right = legit · left = scam</span></div></div>`;
+const ans=v=>{if($('#lg').disabled)return;$('#lg').disabled=$('#sc').disabled=true;const ok=(DT[i][1]===1)===v;if(ok)sc++;$('#ex').textContent=(ok?'✔ Correct. ':'✘ Not quite. ')+DT[i][2];$('#cd').classList.add(ok?'ok':'no');$('#ex').style.color=ok?'#117a43':'#c2264a';$('#dc').innerHTML=ch('stan',70,ok?'o':'sad');setTimeout(()=>{i++;show()},2400)};
+$('#lg').onclick=()=>ans(false);$('#sc').onclick=()=>ans(true);
+const cd=$('#cd');cd.ontouchstart=e=>x0=e.touches[0].clientX;cd.ontouchend=e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>60)ans(d<0)}}
+show()};
+
+/* ===== TEST TAB: STAGE 1 (Q1-10) + STAGE 2 HARDER MASTERCLASS (Q11-30) ===== */
+V.test=el=>{
+  let dead=0;stopFn=()=>{dead=1};
+
+  function intro(){
+    el.innerHTML=`<div class="dk" style="margin:6px auto">
+      <span class="plate">MOONPAY ACADEMY</span>
+      <div class="frame"><div class="think">${ch('stan',96)}</div><span class="bub">💭</span></div>
+      <h3>Two-Stage MoonPay Challenge</h3>
+      <p style="color:#cfc3f0;font-size:13.5px">Complete Stage 1 (Questions 1–10) to unlock Stage 2's 20 harder questions on MoonPay's architecture, acquisitions &amp; enterprise stack!</p>
+      <div class="tier-cards">
+        <div class="t-card">
+          <b>STAGE 1: Q1–10</b>
+          <span>Core Fundamentals · +10 XP each${S.test1?'<br>Best: '+S.test1+'/10':''}</span>
+        </div>
+        <div class="t-card pro">
+          <b>STAGE 2: Q11–30</b>
+          <span>Harder Deep-Dive · +15 XP each${S.test2?'<br>Best: '+S.test2+'/20':''}</span>
+        </div>
+      </div>
+      <button class="btn" id="go1" style="width:100%">▶ START STAGE 1 (Q1–10)</button>
+      <button class="btn alt" id="go2" style="width:100%">⚡ JUMP TO STAGE 2 (Q11–30)</button>
+    </div>`;
+    $('#go1').onclick=()=>runStage(1);
+    $('#go2').onclick=()=>runStage(2);
+  }
+
+  function runStage(stage){
+    const isHard = stage === 2;
+    const pool = isHard ? KQ.slice(10, 30) : KQ.slice(0, 10);
+    const total = pool.length;
+    const xpPerQ = isHard ? 15 : 10;
+    const startNum = isHard ? 11 : 1;
+    let idx = 0, sc = 0, ans = 0;
+
+    function renderQ(){
+      if(idx >= total) return finStage();
+      const d = pool[idx];
+      const o = [[d[1],1],[d[2],0],[d[3],0],[d[4],0]].sort(()=>Math.random()-.5);
+      ans = 0;
+      const qNum = startNum + idx;
+      const pct = Math.round((idx / total) * 100);
+
+      el.innerHTML=`<div class="dk ${isHard?'t2':''}" style="margin:6px auto">
+        <span class="plate">${isHard ? '★ PRO TIER · QUESTION '+qNum+' OF 30 ★' : 'QUESTION '+qNum+' / 10'}</span>
+        ${isHard ? '<div class="t2-sub">HARD MODE · '+xpPerQ+' XP PER QUESTION</div>' : ''}
+        <div class="bar" style="margin:12px 0"><div style="width:${pct}%;background:${isHard?'linear-gradient(90deg,#FFD76A,#38BDF8)':'linear-gradient(90deg,#6D28FF,#C4A8FF)'}"></div></div>
+        <div class="frame"><div class="think">${ch(isHard?'eth':'stan',94)}</div><span class="bub">${isHard?'⚡':'💭'}</span></div>
+        <h3>${d[0]}</h3>
+        ${o.map((a,k)=>`<button class="op" data-k="${k}">${a[0]}</button>`).join('')}
+        <div class="ex" id="ex"></div>
+        <div id="act"></div>
+      </div>`;
+
+      el.querySelectorAll('.op').forEach(b=>b.onclick=()=>{
+        if(ans)return;ans=1;
+        const ok=o[b.dataset.k][1];
+        if(ok){sc++;addXP(xpPerQ)}
+        el.querySelectorAll('.op').forEach(x=>{x.disabled=true;if(o[x.dataset.k][1])x.classList.add('ok')});
+        if(!ok)b.classList.add('no');
+        $('#ex').textContent=(ok?'✔ Correct! +'+xpPerQ+' XP. ':'✘ Not quite. ')+d[5];
+        const nextLabel = idx >= total-1 ? (isHard ? 'FINISH STAGE 2' : 'SEE STAGE 1 RESULT') : 'NEXT QUESTION ▶';
+        $('#act').innerHTML=`<button class="btn" id="nx" style="width:100%">${nextLabel}</button>`;
+        $('#nx').onclick=()=>{if(dead)return;idx++;renderQ()};
+      });
+    }
+
+    function finStage(){
+      if(!isHard){
+        if(sc>(S.test1||0))S.test1=sc;
+        S.test=S.test1;
+        if(sc>=8){badge('MoonPay Pro');conf()}
+        save();
+        el.innerHTML=`<div class="dk" style="margin:6px auto">
+          <span class="plate">STAGE 1 COMPLETE (Q1–10)</span>
+          <div class="frame">${ch('stan',96,sc>=6?'o':'sad')}</div>
+          <div class="big" style="margin:8px 0">${sc} / 10</div>
+          <p style="color:#cfc3f0;font-size:14px">${sc>=8?'Awesome! Ready for the harder Stage 2 (Questions 11–30)?':'Good warmup! Ready to tackle Stage 2 (Questions 11–30)?'}</p>
+          <button class="btn" id="to2" style="width:100%">⚡ CONTINUE TO STAGE 2 (Q11–30)</button>
+          <button class="btn alt" id="rt1" style="width:100%">RETRY STAGE 1</button>
+          <button class="btn alt" id="dl1" style="width:100%">DOWNLOAD STAGE 1 CARD</button>
+        </div>`;
+        $('#to2').onclick=()=>runStage(2);
+        $('#rt1').onclick=()=>runStage(1);
+        $('#dl1').onclick=()=>card('MOONPAY STAGE 1',sc+'/10 correct','Questions 1-10');
+      } else {
+        if(sc>(S.test2||0))S.test2=sc;
+        if(sc>=15){badge('MoonPay Architect');conf()}
+        save();
+        const combined = (S.test1||0) + sc;
+        el.innerHTML=`<div class="dk t2" style="margin:6px auto">
+          <span class="plate">★ STAGE 2 COMPLETE (Q11–30) ★</span>
+          <div class="t2-sub">OVERALL SCORE: ${combined} / 30</div>
+          <div class="frame">${ch('eth',96,sc>=12?'o':'sad')}</div>
+          <div class="big" style="margin:8px 0;color:#FFD76A">${sc} / 20</div>
+          <p style="color:#e9d5ff;font-size:14px">${sc>=16?'Legendary MoonPay Architect!':sc>=10?'Strong deep-dive knowledge!':'Tough round! Review the explanations and retry.'}</p>
+          <button class="btn" id="rt2" style="width:100%">RETRY STAGE 2 (Q11–30)</button>
+          <button class="btn alt" id="all" style="width:100%">BACK TO STAGE SELECT</button>
+          <button class="btn alt" id="sx" style="width:100%">SHARE ON X</button>
+          <button class="btn alt" id="dl2" style="width:100%">DOWNLOAD PRO CARD</button>
+        </div>`;
+        $('#rt2').onclick=()=>runStage(2);
+        $('#all').onclick=intro;
+        $('#sx').onclick=()=>tweet('I scored '+sc+'/20 on Stage 2 (Q11-30) of the MoonPay knowledge test! Made with AI for @moonpay');
+        $('#dl2').onclick=()=>card('MOONPAY PRO TEST',sc+'/20 (Q11-30)','Total '+combined+'/30');
+      }
+    }
+
+    renderQ();
+  }
+
+  intro();
+};
+
+/* ===== MOON DASH ===== */
+V.dash=el=>{const W=360,H=560,HZ=170,PY=470;
+el.innerHTML=`<div id="dw" style="position:relative;width:100%;max-width:360px;margin:0 auto;aspect-ratio:360/560;border:4px solid #111;border-radius:14px;box-shadow:0 0 0 2px var(--pk),0 0 22px var(--p);overflow:hidden;touch-action:none;background:#0a0420"><canvas id="gc" width="360" height="560" style="width:100%;height:100%;display:block"></canvas><div id="rx" class="ab"></div><div id="pp" class="ab"></div><div id="hud" class="px"></div><div class="ov" id="ov"></div></div>`;
+const cv=$('#gc'),x=cv.getContext('2d'),dw=$('#dw'),pp=$('#pp'),rx=$('#rx'),hud=$('#hud'),ov=$('#ov');
+const O=[],P=[];for(let i=0;i<36;i++)O.push({on:0});for(let i=0;i<120;i++)P.push({on:0});
+let run=0,raf,last,st={},cdi;
+function burst(X,Y,c,n){for(const p of P){if(n<=0)break;if(!p.on){p.on=1;p.x=X;p.y=Y;p.vx=rnd(-3,3);p.vy=rnd(-4,2);p.l=1;p.c=c;n--}}}
+const pos=(l,t)=>{const s=.1+.9*t*t;return[180+(l-1)*110*s,HZ+(PY-HZ)*s,s]};
+function spawn(){const o=O.find(q=>!q.on);if(!o)return;o.on=1;o.t=0;o.d=0;const r=Math.random();
+if(st.cl>0){o.k='c';o.l=st.cll;st.cl--;return}
+if(r<.5){o.k='c';o.l=st.cll=Math.floor(Math.random()*3);st.cl=3}else if(r<.68){o.k='b';o.l=Math.floor(Math.random()*3)}else if(r<.8){o.k='l';o.l=-1}else if(r<.92){o.k='h';o.l=Math.floor(Math.random()*3)}else{o.k='msd'[Math.floor(Math.random()*3)];o.l=Math.floor(Math.random()*3)}}
+function menu(){run=0;ov.style.display='flex';ov.innerHTML=`<span class="role-pill ${S.pick==='bit'?'astronaut':S.pick==='eth'?'trader':S.pick==='stan'?'scientist':'courier'}" style="margin-bottom:6px">${CH[S.pick][4]}</span>${ch(S.pick,86)}<div class="big">MOON DASH</div><p style="font-size:19px;max-width:270px;margin:6px 0 10px;line-height:1.25">Swipe ◀ ▶ lane · ▲ jump · ▼ slide<br>Jump bombs &amp; holes. Slide under fake links.</p><button class="btn" id="go">▶ GO!</button>`;$('#go').onclick=cd}
+function cd(){let n=3;ov.innerHTML='<div class="big" style="font-size:44px" id="n">3</div>';cdi=setInterval(()=>{n--;if(n<=0){clearInterval(cdi);ov.style.display='none';begin()}else $('#n').textContent=n},650)}
+function begin(){const sn=S.shieldNext;S.shieldNext=0;st={l:1,jh:0,vj:0,jn:0,sl:0,sc:0,co:0,cb:0,hit:0,acc:0,cl:0,cll:1,mg:0,db:0,sh:(S.pick==='stan'||sn)?1:0,dash:0,dt:12,hp:0,time:0,px:180};O.forEach(o=>o.on=0);setPl();run=1;last=performance.now();raf=requestAnimationFrame(loop)}
+function act(a){if(!run)return;if(a==='l')st.l=Math.max(0,st.l-1);if(a==='r')st.l=Math.min(2,st.l+1);if(a==='u'){if(st.jn<(S.pick==='eth'?2:1)){st.jn++;st.vj=620;if(st.jh===0)st.jh=.1}}if(a==='d'){st.sl=.6;if(st.jh>0)st.vj=-700}}
+function setPl(m){const bk='b_'+S.pick;
+if(SPR[bk])pp.innerHTML=ch(bk,84,m);
+else pp.innerHTML=(S.pick==='bit'&&RUN.ok)?`<div class="rf" style="width:${RUN.bw}px;height:88px;margin:-18px 0 0 ${(70-RUN.bw)/2}px;background:url('${RUN.url}') 0 0/${RUN.n*100}% 100% no-repeat"></div>`:ch(S.pick,70,m);
+const e=pp.firstChild;e.classList.remove('bob','hurt','win-anim');if(SPR[bk])e.style.margin='-14px 0 0 -7px';if(m==='sad')e.classList.add('flash')}
+function hit(){if(st.dash>0)return;if(st.sh){st.sh=0;burst(st.px,PY-30,'#8ff',20);toast('SHIELD!');return}st.hit++;st.cb=0;st.hp=.5;dw.classList.remove('hf');void dw.offsetWidth;dw.classList.add('hf');if(st.hit<3)toast('OUCH! '+(3-st.hit)+' LEFT');dw.classList.remove('shake');void dw.offsetWidth;dw.classList.add('shake');burst(st.px,PY-30,'#ff3355',26);navigator.vibrate&&navigator.vibrate(60);setPl('sad');if(st.hit>=3)end()}
+function loop(now){if(!run)return;raf=requestAnimationFrame(loop);if(document.hidden){last=now;return}
+const dt=Math.min(.05,(now-last)/1000);last=now;st.time+=dt;
+if(S.pick==='sol'){st.dt-=dt;if(st.dt<=0){st.dash=3;st.dt=20;toast('DASH!')}}
+st.dash-=dt;st.mg-=dt;st.db-=dt;st.sl-=dt;st.hp-=dt;
+const v=(.45+st.time*.012)*(st.dash>0?1.6:1);st.acc+=v*dt;st.sc+=dt*10*(st.dash>0?2:1);if(st.acc>.2){st.acc=0;spawn()}
+if(st.jh>0||st.vj>0){st.jh+=st.vj*dt;st.vj-=1700*dt;if(st.jh<=0){st.jh=0;st.vj=0;st.jn=0}}
+st.px+=(180+(st.l-1)*110-st.px)*Math.min(1,dt*14);
+const mult=st.cb>=50?5:st.cb>=25?3:st.cb>=10?2:1;
+let g=x.createLinearGradient(0,0,0,HZ);g.addColorStop(0,'#05020f');g.addColorStop(1,'#4a0a8a');x.fillStyle=g;x.fillRect(0,0,W,HZ+2);
+x.fillStyle='#fff';for(let i=0;i<30;i++)x.fillRect((i*97+st.time*3)%W,(i*37)%150,2,2);
+g=x.createRadialGradient(250,118,4,250,125,42);g.addColorStop(0,'#d79bff');g.addColorStop(1,'#7D00FF');x.fillStyle=g;x.beginPath();x.arc(250,125,42,0,6.3);x.fill();
+x.fillStyle='#14062e';x.fillRect(0,HZ,W,H-HZ);x.fillStyle='#2a0d55';x.beginPath();x.moveTo(168,HZ);x.lineTo(192,HZ);x.lineTo(394,H);x.lineTo(-34,H);x.fill();
+x.strokeStyle='#A78BFA';x.lineWidth=2;for(const b of[-1.5,-.5,.5,1.5]){x.beginPath();x.moveTo(180,HZ);x.lineTo(180+b*143,H);x.stroke()}
+x.globalAlpha=.25;for(let i=0;i<8;i++){const t=(i/8+st.time*v*.4)%1,s=.1+.9*t*t,y=HZ+(PY-HZ)*s;x.beginPath();x.moveTo(180-165*s,y);x.lineTo(180+165*s,y);x.stroke()}x.globalAlpha=1;
+for(const o of O){if(!o.on)continue;o.t+=v*dt;if(o.t>1.12){if(!o.d&&o.k==='c')st.cb=0;o.on=0;continue}
+const[ox,oy,s]=pos(o.l<0?1:o.l,o.t);
+if(!o.d){if(o.k==='c'){const nr=o.l===st.l||st.mg>0||(S.pick==='bit'&&Math.abs(o.l-st.l)<2);if(nr&&o.t>(st.mg>0?.8:.93)){o.on=0;const n=st.db>0?2:1;st.co+=n;st.cb++;st.sc+=10*mult*n;burst(ox,oy,'#FFC83D',6);continue}}
+else if(o.t>.93&&o.t<1.08&&(o.l<0||o.l===st.l)){o.d=1;const k=o.k;if(k==='m')st.mg=6;else if(k==='d')st.db=8;else if(k==='s')st.sh=1;else if(k==='b'){if(st.jh<45)hit()}else if(k==='h'){if(st.jh<30)hit()}else if(k==='l'){if(st.sl<=0)hit()}if('msd'.includes(k)){o.on=0;burst(ox,oy,'#fff',16);continue}}}
+if(!run)return;
+x.font=(30*s+4)+'px serif';x.textAlign='center';
+if(o.k==='c'){x.fillStyle='#FFC83D';x.strokeStyle='#111';x.lineWidth=2;x.beginPath();x.arc(ox,oy-14*s,13*s+2,0,6.3);x.fill();x.stroke()}
+else if(o.k==='b')x.fillText('💣',ox,oy);
+else if(o.k==='h'){x.fillStyle='#000';x.strokeStyle='#ff3355';x.lineWidth=3;x.beginPath();x.ellipse(ox,oy,50*s,14*s,0,0,6.3);x.fill();x.stroke()}
+else if(o.k==='l'){x.fillStyle='#ff3355';x.fillRect(180-150*s,oy-70*s,300*s,22*s);x.fillStyle='#fff';x.fillText('🔗 free-moon.xyz',180,oy-52*s)}
+else x.fillText({m:'🧲',s:'🛡️',d:'✖2'}[o.k],ox,oy)}
+burst(st.px,PY+8,'#A78BFA',1);
+for(const p of P){if(!p.on)continue;p.x+=p.vx;p.y+=p.vy;p.l-=.04;if(p.l<=0){p.on=0;continue}x.globalAlpha=p.l;x.fillStyle=p.c;x.fillRect(p.x,p.y,5,5)}x.globalAlpha=1;
+const k=dw.clientWidth/360,r=1+st.hit*.1;
+pp.style.transform=`translate(${(st.px-35)*k}px,${(PY-70-st.jh+(st.sl>0?28:0))*k}px) scale(${k},${k*(st.sl>0?.55:1)})`;pp.style.opacity=st.hp>0&&Math.floor(st.time*20)%2?.3:1;pp.classList.toggle('sh',st.sh>0);
+rx.style.transform=`translate(${(st.px-50*r)*k}px,${(505-st.hit*16+Math.sin(st.time*9)*4)*k}px) scale(${k*r})`;
+{const im=pp.firstChild,ph=st.time*14,air=st.jh>2;
+if(im){if(im.classList.contains('rf')){const q=Math.floor(ph)%12;im.style.backgroundPositionX=((air?0:(q<7?q:12-q))/(RUN.n-1)*100)+'%'}
+im.style.transform=air?'scale(.94,1.1)':`translateY(${-Math.abs(Math.sin(ph*.8))*6}px) rotate(${Math.sin(ph*.8)*3}deg)`}
+const ri=rx.firstChild;if(ri)ri.style.transform=`translateY(${-Math.abs(Math.sin(st.time*9))*8}px) rotate(${Math.sin(st.time*9)*4}deg)`}
+hud.innerHTML=`${Math.floor(st.sc)} ★ 🪙${st.co} ${mult>1?'x'+mult:''} ${'❤'.repeat(3-st.hit)}<br>${st.mg>0?'🧲':''}${st.db>0?'✖2':''}${st.sh?'🛡️':''}${st.dash>0?'⚡':''}`}
+function end(){if(!run)return;run=0;cancelAnimationFrame(raf);const s=Math.floor(st.sc),nb=s>S.best;if(nb)S.best=s;S.coins+=st.co;S.dm.n+=st.co;if(S.dm.n>=40&&!S.dm.ok){S.dm.ok=1;S.coins+=50;toast('MISSION +50 🪙')}
+S.lb.push(s);S.lb.sort((a,b)=>b-a);S.lb=S.lb.slice(0,5);addXP(Math.max(5,Math.round(s/60)));badge('Moon Dasher');if(s>=800)badge('Rex Dodger');
+const won=nb||s>=300;S.runs=(S.runs||0)+1;let adDue=false;if(!won){S.loss=(S.loss||0)+1;adDue=S.loss%2===0}save();updHud();
+const rk=s>=800?'MOON LEGEND':s>=300?'ASTRONAUT':'ROOKIE',cn=st.co;
+setPl(won?'o':'sad');rx.innerHTML=ch('rex',100,'o');rx.firstChild.classList.remove('bob','win-anim');
+pp.firstChild.classList.add(won?'cheer':'fall');rx.firstChild.classList.add(won?'sulk':'lunge');dw.classList.add('over');
+const bn=document.createElement('div');bn.className='caught';bn.textContent=won?'NICE RUN!':'CAUGHT!';dw.appendChild(bn);
+setTimeout(()=>{bn.remove();if(!dw.isConnected)return;dw.classList.remove('over');ov.style.display='flex';
+ov.innerHTML=`<div class="rwin"><div class="bar2">GAME OVER</div><div class="body"><div class="panel"><div class="ttl2">${won?'NICE RUN!':'GAME OVER'}</div><div style="margin:2px 0 8px">${ch(won?S.pick:'rex',64,won?'o':'')}</div><div class="st"><span>Score</span><b>${s}${nb?' · NEW BEST':''}</b></div><div class="st"><span>Coins collected</span><b>${cn}</b></div><div class="st"><span>Best score</span><b>${S.best}</b></div><div class="st"><span>Rank</span><b>${rk}</b></div></div><button class="big3" id="pl">PLAY AGAIN?</button><div class="row2"><button class="sm" id="sh">SHARE CARD</button><button class="sm" id="mm">MAIN MENU</button></div></div></div>`;
+$('#pl').onclick=cd;$('#mm').onclick=()=>go('home');$('#sh').onclick=()=>{card(rk,'Moon Dash '+s,CH[S.pick][0]+' ('+CH[S.pick][4]+') vs Rug Pull Rex');tweet('I scored '+s+' in Moon Dash ('+rk+')! Made with AI for @moonpay')};
+setTimeout(()=>{if(!dw.isConnected)return;const nx=()=>{if(adDue)showAd()};dykDue()?showDyk(won,nx):nx()},700)},1300)}
+let sx=0,sy=0;dw.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};
+dw.onpointerup=e=>{if(!run)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)<25&&Math.abs(dy)<25)return act('u');act(Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy<0?'u':'d'))};
+const kh=e=>{const m={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'}[e.key];if(m)act(m)};addEventListener('keydown',kh);
+stopFn=()=>{run=0;cancelAnimationFrame(raf);clearInterval(cdi);removeEventListener('keydown',kh)};
+rx.innerHTML=ch('rex',100);rx.firstChild.classList.remove('bob');setPl();menu()};
+
+/* ===== PROFILE ===== */
+$('#pf').onclick=()=>{const m=$('#modal'),bd=S.badges.filter(b=>!['Fee Explorer','Crypto Persona','Knowledge Test','First Trade'].includes(b)),R=(a,b)=>`<div class="st"><span>${a}</span><b>${b}</b></div>`;
+m.style.display='flex';m.innerHTML=`<div class="rwin"><div class="bar2">PLAYER PROFILE</div><div class="body"><div class="panel"><div class="ttl2">PROFILE</div><div style="margin:2px 0 8px">${ch(S.pick,72)}</div>${R('Active Role',CH[S.pick][0]+' ('+CH[S.pick][4]+')')}${R('Level',lvl(S.xp))}${R('XP',S.xp)}${R('Day streak',S.streak)}${R('Coins',S.coins)}${R('Arcade best',S.best)}${R('Test Stage 1 (Q1-10)',(S.test1||0)+'/10')}${R('Test Stage 2 (Q11-30)',(S.test2||0)+'/20')}${R('Detective',S.det+'/12')}<div class="chips">${bd.length?bd.map(b=>'<span>'+b+'</span>').join(''):'<em>No badges yet, go play!</em>'}</div></div><button class="big3" id="mc">DOWNLOAD MISSION CARD</button><div class="row2"><button class="sm" id="hr">CHANGE HERO</button><button class="sm" id="cl">CLOSE</button></div></div></div>`;
+$('#cl').onclick=()=>{m.style.display='none'};$('#hr').onclick=()=>{m.style.display='none';go('home')};$('#mc').onclick=()=>card(lvl(S.xp),S.xp+' XP | Best '+S.best,bd.length+' badges earned')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)au.pause();else if($('#splash').style.display==='none'&&au.currentTime>0)au.play().catch(()=>{})});
+</script>
+</body>
+</html>
